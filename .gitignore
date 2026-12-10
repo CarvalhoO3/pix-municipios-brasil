@@ -1,0 +1,9 @@
+# dados brutos baixados pelo coletor.py (Banco Central e IBGE) e o banco SQLite montado a partir deles
+dados/
+__pycache__/
+.venv/
+linkedin.txt
+linkedin-imagem.png
+prints/
+.playwright-mcp/
+DESIGN-REGISTRO.md
