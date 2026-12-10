@@ -7,3 +7,5 @@ linkedin-imagem.png
 prints/
 .playwright-mcp/
 DESIGN-REGISTRO.md
+# prints intermediários usados pelo previews.py
+previews/print-*.png

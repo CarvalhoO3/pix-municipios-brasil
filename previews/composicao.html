@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Composição das imagens de divulgação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=block">
+<style>
+/* Peças de divulgação do painel (post do LinkedIn, og:image e capa do README).
+   Renderizadas pelo previews.py com Playwright. Mesmas cores do portfólio. */
+:root {
+  --papel: #ECEEE9; --papel-2: #E1E5DE; --folha: #F7F8F5; --tinta: #18202D; --grafite: #475163;
+  --cobalto: #2B45D8; --cobalto-escuro: #1F34AE; --noite: #131F70; --marca-texto: #F2C230;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { background: var(--papel); }
+body { font-family: "Schibsted Grotesk", "Segoe UI", sans-serif; color: var(--tinta); -webkit-font-smoothing: antialiased; }
+.peca { position: relative; overflow: hidden; background: var(--papel); }
+.logo { display: inline-flex; align-items: center; gap: 0.45em; font-weight: 700; letter-spacing: -0.01em; }
+.logo svg { width: 1.05em; height: 1.05em; }
+.numero { font-weight: 800; letter-spacing: -0.055em; line-height: 0.84; white-space: nowrap; }
+.numero span { background: linear-gradient(transparent 62%, var(--marca-texto) 62%, var(--marca-texto) 91%, transparent 91%); padding-right: 0.03em; }
+.frase { line-height: 1.22; letter-spacing: -0.015em; font-weight: 500; text-wrap: balance; }
+.frase b { font-weight: 750; }
+.frase .cinza { color: var(--grafite); }
+.marcas { display: flex; flex-wrap: wrap; list-style: none; padding: 0; }
+.marcas li { display: inline-flex; align-items: center; gap: 0.4em; border: 2px solid rgba(24, 32, 45, 0.22); border-radius: 999px; font-weight: 650; letter-spacing: -0.01em; background: var(--folha); }
+.marcas li b { font-weight: 800; }
+.assinatura { color: var(--grafite); font-weight: 550; }
+.assinatura b { color: var(--tinta); font-weight: 750; }
+
+/* Aparelhos com os prints reais do painel */
+.janela { position: absolute; border-radius: 14px; overflow: hidden; background: var(--folha);
+  box-shadow: 0 2px 4px rgba(10, 16, 40, 0.25), 0 30px 60px -18px rgba(10, 16, 40, 0.55); }
+.janela-barra { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; background: #DADFD6; border-bottom: 1px solid rgba(24, 32, 45, 0.12); }
+.janela-barra i { width: 11px; height: 11px; border-radius: 50%; background: #B5BBB1; }
+.janela-barra span { margin-left: 14px; flex: 1; height: 20px; border-radius: 6px; background: var(--folha); font-size: 12px; line-height: 20px; padding-left: 10px; color: var(--grafite); }
+.janela img { display: block; width: 100%; }
+.celular { position: absolute; padding: 9px; border-radius: 42px; background: #0E141F;
+  box-shadow: inset 0 0 0 2px #2A3242, 0 2px 4px rgba(10, 16, 40, 0.3), 0 36px 60px -16px rgba(10, 16, 40, 0.6); }
+.celular .tela { display: block; padding-top: 30px; border-radius: 33px; overflow: hidden; background: var(--papel); }
+.celular img { display: block; width: 100%; }
+.celular::after { content: ""; position: absolute; top: 19px; left: 50%; width: 30%; height: 20px; transform: translateX(-50%); border-radius: 999px; background: #0E141F; }
+.palco { position: absolute; border-radius: 28px; background: radial-gradient(120% 90% at 85% 10%, #3A55E6 0%, var(--cobalto) 45%, var(--cobalto-escuro) 100%); overflow: hidden; }
+.palco::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.07) 0 1px, transparent 1px 10%); }
+
+/* ---------- Post do LinkedIn: 1080 x 1350 ---------- */
+.post { width: 1080px; height: 1350px; }
+.post .logo { position: absolute; left: 72px; top: 64px; font-size: 38px; }
+.post .numero { position: absolute; left: 66px; top: 138px; font-size: 292px; }
+.post .frase { position: absolute; left: 72px; top: 418px; width: 900px; font-size: 48px; }
+.post .palco { left: 40px; right: 40px; top: 578px; height: 500px; }
+.post .janela { left: 72px; top: 622px; width: 720px; }
+.post .celular { left: 744px; top: 598px; width: 252px; }
+.post .marcas { position: absolute; left: 72px; right: 60px; top: 1100px; gap: 12px; }
+.post .marcas li { font-size: 31px; padding: 8px 22px; }
+.post .assinatura { position: absolute; left: 72px; top: 1262px; font-size: 30px; }
+
+/* ---------- og:image e capa do README: 1200 x 630 ---------- */
+.og { width: 1200px; height: 630px; }
+.og .logo { position: absolute; left: 56px; top: 50px; font-size: 28px; }
+.og .numero { position: absolute; left: 50px; top: 112px; font-size: 172px; }
+.og .frase { position: absolute; left: 56px; top: 282px; width: 500px; font-size: 31px; }
+.og .marcas { position: absolute; left: 56px; top: 446px; width: 520px; gap: 10px; }
+.og .marcas li { font-size: 21px; padding: 6px 15px; }
+.og .assinatura { position: absolute; left: 56px; top: 562px; font-size: 18px; }
+.og .palco { left: 636px; top: 40px; width: 640px; height: 640px; }
+.og .janela { left: 694px; top: 112px; width: 600px; }
+.og .celular { left: 610px; top: 240px; width: 172px; padding: 7px; border-radius: 30px; }
+.og .celular .tela { border-radius: 26px; padding-top: 22px; }
+.og .celular::after { top: 14px; height: 14px; }
+</style>
+</head>
+<body>
+<div class="peca" id="peca">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="#18202D"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="#18202D"/></svg>Pix no Brasil, cidade por cidade</div>
+  <p class="numero"><span id="pct-campinas"></span></p>
+  <p class="frase" id="frase"></p>
+  <div class="palco"></div>
+  <div class="janela"><div class="janela-barra"><i></i><i></i><i></i><span>carvalhoo3.github.io/pix-municipios-brasil</span></div><img id="print-desktop" alt=""></div>
+  <div class="celular"><div class="tela"><img id="print-celular" alt=""></div></div>
+  <ul class="marcas" id="marcas"></ul>
+  <p class="assinatura"><b>Luan Carvalho</b> · github.com/CarvalhoO3/pix-municipios-brasil</p>
+</div>
+<script>
+// Os números vêm de resultados/numeros.json (gerado pelo analise.py); nada é digitado à mão aqui.
+(async function () {
+  var modo = new URLSearchParams(location.search).get("modo") || "post";
+  var peca = document.getElementById("peca");
+  peca.classList.add(modo === "post" ? "post" : "og");
+  var n = await (await fetch("../resultados/numeros.json")).json();
+  function br(v, casas) { return v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas }); }
+  var ultimo = n.ultimo_mes;
+  document.getElementById("pct-campinas").textContent = br(n.pct_campinas, 1) + "%";
+  document.getElementById("frase").innerHTML = "dos moradores de <b>Campinas</b> pagaram com Pix em " + ultimo +
+    ". <span class=\"cinza\">No Brasil, " + br(n.pct_brasil, 1) + "%.</span>";
+  var marcas = [
+    "<b>" + br(n.municipios, 0) + "</b> cidades",
+    "<b>" + n.meses + "</b> meses",
+    "Banco Central + IBGE",
+    "SQL + Python"
+  ];
+  document.getElementById("marcas").innerHTML = marcas.map(function (m) { return "<li>" + m + "</li>"; }).join("");
+  var imgs = [["print-desktop", "print-desktop.png"], ["print-celular", "print-celular.png"]].map(function (p) {
+    var img = document.getElementById(p[0]); img.src = p[1];
+    return img.decode();
+  });
+  await Promise.all(imgs);
+  await document.fonts.ready;
+  document.body.dataset.pronto = "1";
+})();
+</script>
+</body>
+</html>

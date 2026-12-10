@@ -6,6 +6,21 @@
 <title>Pix no Brasil, cidade por cidade | Luan Carvalho</title>
 <meta name="description" content="Painel com o uso do Pix em {{municipios}} municípios de {{periodo}}: quem adotou mais rápido, Campinas e região, pessoa física x empresa. Dados do Banco Central e do IBGE.">
 <meta name="theme-color" content="#ECEEE9">
+<link rel="canonical" href="https://carvalhoo3.github.io/pix-municipios-brasil/painel.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Luan Carvalho · portfólio de dados">
+<meta property="og:title" content="Pix no Brasil, cidade por cidade">
+<meta property="og:description" content="{{pct_campinas}}% dos moradores de Campinas pagaram com Pix em {{ultimo_mes}}; no Brasil, {{pct_brasil}}%. Painel com {{municipios}} municípios e {{meses}} meses de dados do Banco Central e do IBGE, feito com SQL e Python.">
+<meta property="og:url" content="https://carvalhoo3.github.io/pix-municipios-brasil/painel.html">
+<meta property="og:image" content="https://carvalhoo3.github.io/pix-municipios-brasil/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Painel Pix no Brasil, cidade por cidade: {{pct_campinas}}% dos moradores de Campinas pagaram com Pix em {{ultimo_mes}}, com o mapa dos estados.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pix no Brasil, cidade por cidade">
+<meta name="twitter:description" content="{{pct_campinas}}% dos moradores de Campinas pagaram com Pix em {{ultimo_mes}}; no Brasil, {{pct_brasil}}%. {{municipios}} municípios, {{meses}} meses, SQL e Python.">
+<meta name="twitter:image" content="https://carvalhoo3.github.io/pix-municipios-brasil/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,7 +102,6 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
 .sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
 .topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
-.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
 .grifo {
   background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
   padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
@@ -317,6 +331,60 @@ tr.destaque td { background: color-mix(in srgb, var(--marca-texto) 32%, transpar
 .conclusoes { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.75rem; }
 .conclusoes li { max-width: 75ch; }
 @media (prefers-reduced-motion: reduce) { .regua .cheio { animation: none; } }
+
+/* Topo: o número de Campinas como manchete e o mapa dos estados ao lado */
+.topo-grade { display: grid; gap: 2.5rem 3.5rem; }
+@media (min-width: 62rem) { .topo-grade { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; } }
+.topo h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem); letter-spacing: -0.035em; line-height: 1.02; max-width: 16ch; margin-bottom: 1.5rem; }
+.manchete { display: grid; gap: 0.75rem; margin: 0 0 1.75rem; max-width: none; }
+.manchete-numero { font-size: clamp(4.5rem, 2.4rem + 9.5vw, 9.75rem); font-weight: 800; letter-spacing: -0.05em; line-height: 0.86; }
+.manchete-numero .grifo { background: linear-gradient(transparent 62%, var(--marca-texto) 62%, var(--marca-texto) 90%, transparent 90%); padding: 0 0.04em 0 0; }
+.manchete-texto { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 40ch; text-wrap: pretty; }
+.topo-acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.botao-principal { box-shadow: 0 1px 2px rgba(24, 32, 45, 0.18), 0 6px 16px -6px rgba(43, 69, 216, 0.55); }
+.ficha { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem 1rem; margin: 2rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--linha); }
+.ficha div { display: flex; flex-direction: column-reverse; gap: 0.1rem; min-width: 0; }
+.ficha dd { margin: 0; font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; }
+.ficha dt { font-size: var(--mini); color: var(--grafite); line-height: 1.3; }
+@media (max-width: 26rem) { .ficha { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0.9rem; } }
+
+.mapa-bloco { margin: 0; padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); background: var(--folha); border: 1px solid var(--linha); border-radius: 10px; box-shadow: 0 1px 2px rgba(24, 32, 45, 0.06), 0 18px 40px -24px rgba(24, 32, 45, 0.35); min-width: 0; }
+.mapa-caixa { position: relative; max-width: 34rem; margin: 0 auto; }
+.mapa { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.mapa path { stroke: var(--folha); stroke-width: 1.2; stroke-linejoin: round; transition: opacity var(--rapido) var(--saida), stroke var(--rapido); }
+.mapa .f1, .mapa-legenda .f1 { fill: #DDE2F6; background: #DDE2F6; }
+.mapa .f2, .mapa-legenda .f2 { fill: #A3AFEC; background: #A3AFEC; }
+.mapa .f3, .mapa-legenda .f3 { fill: #6B80E4; background: #6B80E4; }
+.mapa .f4, .mapa-legenda .f4 { fill: #2B45D8; background: #2B45D8; }
+.mapa .f5, .mapa-legenda .f5 { fill: #131F70; background: #131F70; }
+.mapa .acima { fill: url(#hachura); }
+.mapa-legenda .acima { background: repeating-linear-gradient(45deg, #E1E5DE 0 3px, #7D8696 3px 5px); }
+.com-js .mapa path { cursor: crosshair; }
+.ufs.apontando path { opacity: 0.45; }
+.ufs.apontando path.ativo { opacity: 1; }
+.mapa .contorno { fill: none; stroke: var(--tinta); stroke-width: 2.5; stroke-linejoin: round; pointer-events: none; opacity: 0; transition: opacity var(--rapido) var(--saida); }
+.mapa .contorno.visivel { opacity: 1; }
+.ufs path { animation: aparecer 600ms var(--saida) both; animation-delay: var(--atraso, 0ms); }
+@keyframes aparecer { from { opacity: 0; } }
+.pino { pointer-events: none; }
+.pino-ponto { fill: var(--marca-texto); stroke: var(--tinta); stroke-width: 2.5; }
+.pino-onda { fill: none; stroke: var(--tinta); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: onda 1800ms var(--saida) 700ms 3 both; }
+@keyframes onda { from { transform: scale(1); opacity: 0.7; } to { transform: scale(3.2); opacity: 0; } }
+.pino text { font-family: var(--fonte); font-size: 26px; font-weight: 750; fill: var(--tinta); paint-order: stroke; stroke: var(--folha); stroke-width: 5px; stroke-linejoin: round; }
+.mapa-legenda { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: var(--mini); color: var(--grafite); }
+.mapa-legenda li { display: inline-flex; align-items: center; gap: 0.4rem; }
+.mapa-legenda i { display: inline-block; width: 0.95rem; height: 0.95rem; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(24, 32, 45, 0.12); }
+.mapa-bloco details.ver-tabela { margin-top: 0.75rem; }
+.mapa-bloco .tabela-rolagem { max-height: 20rem; }
+th .th { display: block; padding: 0.6rem 0.55rem; }
+
+/* Resultado da busca: entra suave quando muda de cidade */
+.entra { animation: entrar 420ms var(--saida) both; }
+@keyframes entrar { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .ufs path, .pino-onda, .entra { animation: none; }
+  .pino-onda { opacity: 0; }
+}
 </style>
 <noscript><style>.so-com-js { display: none !important; }</style></noscript>
 </head>
@@ -341,9 +409,47 @@ tr.destaque td { background: color-mix(in srgb, var(--marca-texto) 32%, transpar
 
 <main id="conteudo" class="miolo">
   <section class="topo" aria-labelledby="titulo">
-    <p class="sobrelinha">Análise de dados · Banco Central e IBGE · {{periodo}}</p>
-    <h1 id="titulo">Pix no Brasil, cidade por cidade</h1>
-    <p class="lide">Em {{ultimo_mes}}, <span class="grifo">{{pct_campinas}}% dos moradores de Campinas pagaram ao menos um Pix</span>. No Brasil foram {{pct_brasil}}%. E metade dos Pix do país já vai para empresas.</p>
+    <div class="topo-grade">
+      <div class="topo-texto">
+        <p class="sobrelinha">Análise de dados · Banco Central e IBGE · {{periodo}}</p>
+        <h1 id="titulo">Pix no Brasil, cidade por cidade</h1>
+        <p class="manchete"><span class="manchete-numero"><span class="grifo">{{pct_campinas}}%</span></span><span class="manchete-texto">dos moradores de Campinas pagaram ao menos um Pix em {{ultimo_mes}}. No Brasil foram {{pct_brasil}}%, e metade dos Pix do país já vai para empresas.</span></p>
+        <div class="topo-acoes">
+          <a class="botao botao-principal" href="#sua-cidade">Ver a minha cidade</a>
+          <a class="botao" href="https://github.com/CarvalhoO3/pix-municipios-brasil">Ver o código</a>
+        </div>
+        <dl class="ficha" aria-label="O tamanho do trabalho">
+          <div><dt>municípios</dt><dd>{{municipios}}</dd></div>
+          <div><dt>meses de dados</dt><dd>{{meses}}</dd></div>
+          <div><dt>consultas SQL</dt><dd>{{consultas_sql}}</dd></div>
+          <div><dt>fontes oficiais</dt><dd>2</dd></div>
+        </dl>
+      </div>
+      <figure class="mapa-bloco">
+        <figcaption class="painel-titulo" id="mapa-titulo">Moradores que pagaram com Pix em {{ultimo_mes}}, por estado<span id="mapa-resumo">{{uf_primeiro}} lidera com {{uf_primeiro_pct}}%; {{uf_ultimo}} tem a menor parte, {{uf_ultimo_pct}}%. Campinas, em São Paulo, aparece em amarelo.</span></figcaption>
+        <div class="mapa-caixa">{{mapa_svg}}</div>
+        <ul class="mapa-legenda" aria-label="Legenda do mapa">
+          <li><i class="f1"></i>até 68%</li>
+          <li><i class="f2"></i>68 a 70%</li>
+          <li><i class="f3"></i>70 a 72%</li>
+          <li><i class="f4"></i>72 a 78%</li>
+          <li><i class="f5"></i>78% ou mais</li>
+          <li><i class="acima"></i>passa de 100% (ver Medida)</li>
+        </ul>
+        <details class="ver-tabela">
+          <summary>Ver os 27 estados em tabela</summary>
+          <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela dos estados">
+            <table>
+              <caption class="so-leitor">Parte dos moradores que pagou com Pix em {{ultimo_mes}}, por estado</caption>
+              <thead><tr><th class="num" scope="col"><span class="th">Posição</span></th><th scope="col"><span class="th">Estado</span></th><th class="num" scope="col"><span class="th">% que pagou</span></th><th class="num" scope="col"><span class="th">Pix por morador</span></th></tr></thead>
+              <tbody>
+{{estados_linhas}}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </figure>
+    </div>
 
     <div class="regua-bloco" role="group" aria-labelledby="regua-titulo">
       <h2 id="regua-titulo">De cada 100 moradores, quantos pagaram com Pix em {{ultimo_mes}}</h2>
@@ -504,8 +610,8 @@ tr.destaque td { background: color-mix(in srgb, var(--marca-texto) 32%, transpar
     </div>
     <div>
       <dl class="feito">
-        <div><dt>Fonte</dt><dd><a href="https://dadosabertos.bcb.gov.br/dataset/pix">Estatísticas do Pix</a> (Banco Central, recurso Transações Pix por Município, API Olinda) e população do <a href="https://sidra.ibge.gov.br/tabela/4709">Censo 2022</a> (IBGE, tabela 4709).</dd></div>
-        <div><dt>Licença</dt><dd>Banco Central: Open Database License (ODbL), indicada na página do conjunto. IBGE: dados abertos federais, reuso livre citando a fonte (Decreto 8.777/2016).</dd></div>
+        <div><dt>Fonte</dt><dd><a href="https://dadosabertos.bcb.gov.br/dataset/pix">Estatísticas do Pix</a> (Banco Central, recurso Transações Pix por Município, API Olinda) e população do <a href="https://sidra.ibge.gov.br/tabela/4709">Censo 2022</a> (IBGE, tabela 4709). Contorno dos estados: <a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3">API de malhas do IBGE</a>, qualidade mínima.</dd></div>
+        <div><dt>Licença</dt><dd>Banco Central: Open Database License (ODbL), indicada na página do conjunto. IBGE (população e malha dos estados): dados abertos federais, de livre utilização citando a fonte (<a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm">Decreto 8.777/2016</a>, art. 4º).</dd></div>
         <div><dt>Período</dt><dd>{{periodo}}, {{meses}} meses e {{municipios}} municípios. Nov/2020 tem só a segunda metade do mês (o Pix começou em 16/11/2020).</dd></div>
         <div><dt>Medida</dt><dd>Pessoas físicas que pagaram ao menos um Pix no mês, dividido pela população do Censo 2022. A população inclui crianças e não é atualizada mês a mês, então a parte pode passar de 100% onde a cidade cresceu ou atrai muitas contas ({{cidades_acima_100}} cidades em {{ultimo_mes}}); essas ficam fora do ranking.</dd></div>
         <div><dt>Empresas</dt><dd>Os Pix recebidos por empresas ficam na cidade da sede, e algumas empresas de pagamento recebem milhões por mês. Por isso, por cidade, conto empresas que receberam Pix, e não transações. A divisão entre pessoa física e empresa em número de transações é feita só no total do Brasil.</dd></div>
@@ -566,6 +672,41 @@ tr.destaque td { background: color-mix(in srgb, var(--marca-texto) 32%, transpar
   window.addEventListener("scroll", esconderDica, { passive: true });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconderDica(); });
 
+  // ---------- 0. mapa dos estados (o desenho já vem no HTML; aqui entram a dica e a entrada) ----------
+  (function () {
+    var grupo = document.querySelector(".mapa .ufs");
+    if (!grupo) return;
+    var est = {};
+    D.estados.forEach(function (e) { est[e[0]] = e; });
+    var ordem = D.estados.slice().sort(function (a, b) { return a[1] - b[1]; }).map(function (e) { return e[0]; });
+    var contorno = document.createElementNS(SVGNS, "path");
+    contorno.setAttribute("class", "contorno"); contorno.setAttribute("aria-hidden", "true");
+    grupo.parentNode.insertBefore(contorno, grupo.nextSibling);  // por cima dos estados, embaixo do ponto de Campinas
+    var ativo = null, ranqueados = D.estados.filter(function (e) { return e[3]; }).length;
+    Array.prototype.forEach.call(grupo.querySelectorAll("path"), function (p) {
+      var e = est[p.dataset.uf];
+      // entrada: os estados aparecem do menor para o maior uso
+      if (!calmo) p.style.setProperty("--atraso", (ordem.indexOf(e[0]) * 22) + "ms");
+      function linhas() {
+        return [e[0] + (e[0] === "SP" ? " (estado de Campinas)" : ""),
+          "Pagaram com Pix: " + pct(e[1]),
+          e[3] ? e[3] + "º de " + ranqueados + " estados" : "Passa de 100%: fora do ranking",
+          "Pix por morador no mês: " + num(e[2], 1)];
+      }
+      function acender(ev) {
+        if (ativo && ativo !== p) ativo.classList.remove("ativo");
+        ativo = p; p.classList.add("ativo"); grupo.classList.add("apontando");
+        contorno.setAttribute("d", p.getAttribute("d")); contorno.classList.add("visivel");
+        mostrarDica(linhas(), ev.clientX, ev.clientY);
+      }
+      p.addEventListener("pointermove", function (ev) { if (ev.pointerType === "mouse") acender(ev); });
+      p.addEventListener("pointerdown", acender);
+    });
+    function apagar() { if (ativo) ativo.classList.remove("ativo"); ativo = null; grupo.classList.remove("apontando"); contorno.classList.remove("visivel"); esconderDica(); }
+    grupo.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") apagar(); });
+    document.addEventListener("pointerdown", function (ev) { if (!grupo.contains(ev.target)) apagar(); });
+  })();
+
   // ---------- 1. sua cidade ----------
   var C = D.cidades;  // [nome, uf, pop, pct, pix_hab, empresas_mil, posicao, [nov21..nov25], rmc]
   var CAMP = C.filter(function (c) { return c[0] === "Campinas" && c[1] === "SP"; })[0];
@@ -618,6 +759,7 @@ tr.destaque td { background: color-mix(in srgb, var(--marca-texto) 32%, transpar
   function mostrarCidade(c) {
     var alvo = document.getElementById("cidade-resultado");
     alvo.textContent = "";
+    alvo.classList.remove("entra"); void alvo.offsetWidth; if (!calmo) alvo.classList.add("entra");
     var h = el("h3", "cidade-titulo", c[0] + " (" + c[1] + ")");
     alvo.appendChild(h);
     alvo.appendChild(el("p", "cidade-sub", num(c[2]) + " moradores no Censo 2022" + (c[8] ? " · Região Metropolitana de Campinas" : "")));

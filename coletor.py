@@ -7,6 +7,9 @@ Baixa duas coisas para a pasta dados/ (fora do git):
    Um arquivo por mês: dados/pix/AAAAMM.csv
 2. População residente por município no Censo 2022
    (IBGE, SIDRA, tabela 4709): dados/populacao_censo2022.csv
+3. Contorno dos estados, para o mapa do painel (IBGE, API de malhas v3,
+   qualidade mínima, GeoJSON): dados/malha_ufs.json. Dado aberto federal,
+   livre utilização citando a fonte (Decreto 8.777/2016, art. 4º).
 
 Só usa a biblioteca padrão do Python. Pode rodar de novo quando quiser:
 os meses já baixados são pulados, menos os 3 últimos, que o Banco Central
@@ -33,6 +36,8 @@ API_PIX = ("https://olinda.bcb.gov.br/olinda/servico/Pix_DadosAbertos/versao/v1/
            "TransacoesPixPorMunicipio(DataBase=@DataBase)"
            "?@DataBase='{mes}'&$filter=AnoMes%20eq%20{mes}&$format=json")
 API_POP = "https://apisidra.ibge.gov.br/values/t/4709/n6/all/v/93/p/2022"
+API_MALHA = ("https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR"
+             "?formato=application/vnd.geo+json&qualidade=minima&intrarregiao=UF")
 
 CAMPOS = ["AnoMes", "Municipio_Ibge", "Municipio", "Estado_Ibge", "Estado",
           "Sigla_Regiao", "Regiao",
@@ -97,10 +102,18 @@ def coletar_populacao():
     print(f"população: {len(linhas)} municípios")
 
 
+def coletar_malha():
+    malha = baixar_json(API_MALHA)
+    assert len(malha["features"]) == 27, "a malha deveria ter 27 unidades da federação"
+    (DADOS / "malha_ufs.json").write_text(json.dumps(malha), encoding="utf-8")
+    print("malha dos estados: 27 UFs")
+
+
 if __name__ == "__main__":
     hoje = date.today()
     DADOS.mkdir(exist_ok=True)
     coletar_populacao()
+    coletar_malha()
     coletar_pix(hoje)
     (DADOS / "coleta.json").write_text(
         json.dumps({"data_coleta": hoje.isoformat()}), encoding="utf-8")

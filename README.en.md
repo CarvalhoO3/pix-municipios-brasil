@@ -1,5 +1,7 @@
 # Pix in Brazil, city by city
 
+[![Dashboard preview: 81.6% of Campinas residents paid with Pix in Nov 2026, with the state map and the city search on mobile](graficos/capa-readme.png)](https://carvalhoo3.github.io/pix-municipios-brasil/painel.html)
+
 **Question:** where did Pix (Brazil's instant payment system) catch on fastest, and how do Campinas and its metro area compare?
 
 **Result:** in Nov 2026, **81.6% of Campinas residents made at least one Pix payment in the month**, versus 73.2% for Brazil as a whole. Half of all Pix transfers in the country (51.1%) now go to businesses.

@@ -320,37 +320,6 @@ def graficos(res, n):
     salvar(fig, "pix_para_empresas.png", "Fonte: Banco Central (Estatísticas do Pix).")
 
 
-def imagem_linkedin(res, n):
-    """linkedin-imagem.png (1080 x 1350, fora do git): número principal e a linha que prova."""
-    s = res["08_serie_campinas_rmc_brasil"]
-    fig = plt.figure(figsize=(7.2, 9), dpi=150, facecolor="#ECEEE9")
-    fig.text(0.07, 0.93, "PIX NO BRASIL, CIDADE POR CIDADE", fontsize=11, color=GRAFITE, fontweight="bold")
-    fig.text(0.07, 0.775, f"{br(n['pct_campinas'])}%", fontsize=64, color=TINTA, fontweight="bold")
-    fig.text(0.07, 0.715, f"dos moradores de Campinas pagaram com Pix\nem {n['ultimo_mes']}. No Brasil: {br(n['pct_brasil'])}%.",
-             fontsize=15, color=TINTA, va="top", linespacing=1.4)
-    ax = fig.add_axes([0.1, 0.2, 0.84, 0.39], facecolor="#ECEEE9")
-    x = range(len(s))
-    ax.plot(x, s["brasil"], color=GRAFITE, lw=2.5)
-    ax.plot(x, s["campinas"], color=COBALTO, lw=3)
-    ax.scatter([len(s) - 1], [s["campinas"].iloc[-1]], s=140, color=AMARELO, edgecolor=TINTA, zorder=3)
-    ax.text(len(s) - 2, s["campinas"].iloc[-1] + 5, "Campinas", ha="right", color=COBALTO, fontsize=13, fontweight="bold")
-    ax.text(len(s) - 2, s["brasil"].iloc[-1] - 9, "Brasil", ha="right", color=GRAFITE, fontsize=13, fontweight="bold")
-    marcas = [i for i, m in enumerate(s["anomes"]) if m % 100 == 11 and (m // 100) % 2 == 0]
-    ax.set_xticks(marcas, [nome_mes(s["anomes"][i]) for i in marcas])
-    ax.set_ylim(0, 100)
-    ax.set_yticks([0, 50, 100], ["0%", "50%", "100%"])
-    ax.grid(axis="y", color="#D3D7CF")
-    for lado in ("top", "right", "left"):
-        ax.spines[lado].set_visible(False)
-    ax.tick_params(colors=GRAFITE, labelsize=11, length=0)
-    fig.text(0.07, 0.115, f"Metade dos Pix do país já vai para empresas ({br(n['pct_recebidas_empresas_ultimo_mes'])}%).",
-             fontsize=12.5, color=TINTA)
-    fig.text(0.07, 0.05, "Luan Carvalho · github.com/CarvalhoO3/pix-municipios-brasil", fontsize=11, color=GRAFITE)
-    fig.text(0.07, 0.025, "Fonte: Banco Central (Estatísticas do Pix) e IBGE (Censo 2022)", fontsize=9, color=GRAFITE)
-    fig.savefig(PASTA / "linkedin-imagem.png", dpi=150, facecolor="#ECEEE9")
-    plt.close(fig)
-
-
 # ---------------------------------------------------------------- 4. textos
 def forca(rho):
     r = abs(rho)
@@ -401,7 +370,76 @@ def escrever_textos(n, linhas):
 
 
 # ---------------------------------------------------------------- 5. painel
-def painel(res, n, linhas):
+CAMPINAS_LON_LAT = (-47.06, -22.91)  # sede do município, para o ponto no mapa
+
+
+def mapa_ufs(con):
+    """Contorno dos 27 estados (malha do IBGE) em caminhos SVG para o painel.
+
+    Projeção simples (longitude encolhida pelo cosseno de 15°, a latitude média do
+    país), 600 px de largura, coordenadas inteiras e pontos a menos de 1 px do
+    anterior descartados: fica leve e o desenho continua fiel na tela."""
+    arq = DADOS / "malha_ufs.json"
+    if not arq.exists():
+        return None
+    malha = json.loads(arq.read_text(encoding="utf-8"))
+    uf_por_codigo = dict(con.execute(
+        "SELECT DISTINCT municipio_ibge / 100000, uf FROM municipios").fetchall())
+    def aneis(geo):
+        return geo["coordinates"] if geo["type"] == "Polygon" else [a for p in geo["coordinates"] for a in p]
+    todos = [pt for f in malha["features"] for anel in aneis(f["geometry"]) for pt in anel]
+    lon0, lon1 = min(p[0] for p in todos), max(p[0] for p in todos)
+    lat0, lat1 = min(p[1] for p in todos), max(p[1] for p in todos)
+    k = 0.9659  # cos(15°)
+    escala = 600 / ((lon1 - lon0) * k)
+    def xy(lon, lat):
+        return (lon - lon0) * k * escala, (lat1 - lat) * escala
+    ufs = []
+    for f in malha["features"]:
+        d = ""
+        for anel in aneis(f["geometry"]):
+            pts, ultimo = [], None
+            for lon, lat in anel:
+                x, y = xy(lon, lat)
+                if ultimo is None or abs(x - ultimo[0]) + abs(y - ultimo[1]) >= 1:
+                    pts.append((round(x), round(y)))
+                    ultimo = (x, y)
+            if len(pts) >= 3:
+                d += "M" + "L".join(f"{x} {y}" for x, y in pts) + "Z"
+        ufs.append([uf_por_codigo[int(f["properties"]["codarea"])], d])
+    assert len(ufs) == 27
+    cx, cy = xy(*CAMPINAS_LON_LAT)
+    return {"largura": 600, "altura": round((lat1 - lat0) * escala), "ufs": ufs,
+            "campinas": [round(cx), round(cy)]}
+
+
+DESTAQUE_SP = ' class="destaque"'  # o estado de Campinas na tabela dos estados
+FAIXAS_MAPA = [(78, "f5"), (72, "f4"), (70, "f3"), (68, "f2"), (0, "f1")]  # % que pagou
+
+
+def mapa_svg(geo, estados):
+    """O mapa já sai desenhado no HTML (funciona sem JavaScript); o script só põe a dica."""
+    if geo is None:
+        return ""
+    por_uf = {r.uf: r for r in estados.itertuples()}
+    caminhos = []
+    for uf, d in sorted(geo["ufs"], key=lambda u: u[0]):
+        r = por_uf[uf]
+        classe = "acima" if r.pct_pagaram > 100 else next(c for lim, c in FAIXAS_MAPA if r.pct_pagaram >= lim)
+        caminhos.append(f'<path class="{classe}" data-uf="{uf}" d="{d}"/>')
+    cx, cy = geo["campinas"]
+    return (f'<svg class="mapa" viewBox="-4 -4 {geo["largura"] + 8} {geo["altura"] + 8}" role="img" '
+            f'aria-labelledby="mapa-titulo">'
+            '<defs><pattern id="hachura" width="6" height="6" patternUnits="userSpaceOnUse" '
+            'patternTransform="rotate(45)"><rect width="6" height="6" fill="#E1E5DE"/>'
+            '<line x1="0" y1="0" x2="0" y2="6" stroke="#7D8696" stroke-width="2"/></pattern></defs>'
+            f'<g class="ufs">{"".join(caminhos)}</g>'
+            f'<g class="pino" transform="translate({cx} {cy})"><circle class="pino-onda" r="10"/>'
+            '<circle class="pino-ponto" r="10"/>'
+            '<text x="10" y="40">Campinas</text></g></svg>')
+
+
+def painel(res, n, linhas, con=None):
     cid = res["06_cidades_painel"]
     cidades = [[r.nome, r.uf, int(r.populacao), r.pct_pagaram, r.pix_por_habitante,
                 r.empresas_recebendo_por_mil_hab,
@@ -424,9 +462,19 @@ def painel(res, n, linhas):
                      for r in res["04_pessoa_fisica_empresa"].itertuples()],
         "cidades": cidades,
         "brasil": n["pct_brasil"],
+        "estados": [[r.uf, r.pct_pagaram, r.pix_por_habitante,
+                     None if pd.isna(r.posicao) else int(r.posicao)]
+                    for r in res["05_estados"].itertuples()],
     }
+    est = res["05_estados"]
+    linhas_uf = "\n".join(
+        f'<tr{DESTAQUE_SP if r.uf == "SP" else ""}><td class="num">'
+        f'{"" if pd.isna(r.posicao) else str(int(r.posicao)) + "º"}</td><td>{r.uf}</td>'
+        f'<td class="num">{br(r.pct_pagaram)}%</td><td class="num">{br(r.pix_por_habitante)}</td></tr>'
+        for r in est.itertuples())
     trocas = {k: (br(v) if isinstance(v, float) else str(v)) for k, v in n.items() if not isinstance(v, list)}
     trocas.update({
+        "municipios": br(n["municipios"], 0),
         "mais_rapidas_texto": ", ".join(n["mais_rapidas"][:-1]) + " e " + n["mais_rapidas"][-1],
         "valor_medio_empresa": br(n["valor_medio_empresa"], 2),
         "valor_medio_pessoa": br(n["valor_medio_pessoa"], 2),
@@ -440,6 +488,13 @@ def painel(res, n, linhas):
         "pct_rmc_css": str(n["pct_rmc"]),
         "pct_brasil_css": str(n["pct_brasil"]),
         "conclusoes_html": "\n".join(f"<li>{l}</li>" for l in linhas),
+        "mapa_svg": mapa_svg(mapa_ufs(con) if con is not None else None, est),
+        "estados_linhas": linhas_uf,
+        "uf_primeiro": est.iloc[0].uf,
+        "uf_primeiro_pct": br(est.iloc[0].pct_pagaram),
+        "uf_ultimo": est[est.posicao.notna()].iloc[-1].uf,
+        "uf_ultimo_pct": br(est[est.posicao.notna()].iloc[-1].pct_pagaram),
+        "consultas_sql": str(len(list(SQL.glob("*.sql")))),
         "dados_json": json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
     })
     modelo = (PASTA / "painel_modelo.html").read_text(encoding="utf-8")
@@ -455,9 +510,8 @@ if __name__ == "__main__":
     n = calcular_numeros(info, res)
     (RESULTADOS / "numeros.json").write_text(json.dumps(n, ensure_ascii=False, indent=2), encoding="utf-8")
     graficos(res, n)
-    imagem_linkedin(res, n)
     linhas = conclusoes(n)
     escrever_textos(n, linhas)
     if (PASTA / "painel_modelo.html").exists():
-        painel(res, n, linhas)
+        painel(res, n, linhas, con)
     print("\n".join(linhas))

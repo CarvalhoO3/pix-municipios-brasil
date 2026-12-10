@@ -1,10 +1,12 @@
 # Pix no Brasil, cidade por cidade
 
+[![Painel Pix no Brasil, cidade por cidade: 81,6% dos moradores de Campinas pagaram com Pix em nov/2026, com o mapa dos estados e a busca por cidade no celular](graficos/capa-readme.png)](https://carvalhoo3.github.io/pix-municipios-brasil/painel.html)
+
 **Pergunta:** em quais cidades o Pix pegou mais rápido, e onde Campinas e a região ficam nessa história?
 
 **Resultado:** em nov/2026, **81,6% dos moradores de Campinas pagaram ao menos um Pix no mês**, contra 73,2% no Brasil. E metade dos Pix do país (51,1%) já vai para empresas.
 
-**[Ver o painel](https://carvalhoo3.github.io/pix-municipios-brasil/painel.html)** (busca por qualquer cidade do Brasil)
+**[Ver o painel](https://carvalhoo3.github.io/pix-municipios-brasil/painel.html)** (mapa dos estados e busca por qualquer cidade do Brasil)
 
 ![Parte dos moradores que pagou com Pix em cada mês, Campinas e Brasil](graficos/adocao_campinas_brasil.png)
 
@@ -20,15 +22,16 @@
 - **Pix:** [Estatísticas do Pix](https://dadosabertos.bcb.gov.br/dataset/pix), do Banco Central do Brasil, recurso "Transações Pix por Município" da [API Olinda](https://olinda.bcb.gov.br/olinda/servico/Pix_DadosAbertos/versao/v1/documentacao). Para cada município e mês: quantidade e valor de Pix pagos e recebidos por pessoa física e por empresa, e quantas pessoas e empresas pagaram ou receberam.
 - **Licença do Pix:** Open Data Commons Open Database License (ODbL), indicada na [página do conjunto no Portal de Dados Abertos do BCB](https://dadosabertos.bcb.gov.br/dataset/pix). Uso livre citando a fonte; quem redistribuir a base precisa manter a mesma licença.
 - **População:** Censo 2022 do IBGE, [tabela 4709 do SIDRA](https://sidra.ibge.gov.br/tabela/4709) (população residente). Dado aberto federal, reuso livre citando a fonte ([Decreto 8.777/2016](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm), art. 2º e 3º).
+- **Mapa dos estados:** contorno das 27 unidades da federação da [API de malhas do IBGE](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3) (versão 3, qualidade mínima). Também é dado aberto federal, de livre utilização citando a fonte ([Decreto 8.777/2016](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm), art. 4º). O `analise.py` transforma o contorno em desenho SVG dentro do painel (cerca de 50 KB, 16 KB comprimido).
 - **Região Metropolitana de Campinas:** os 20 municípios da Lei Complementar estadual 870/2000, com Morungaba, incluída pela Lei Complementar 1.234/2014. Os códigos do IBGE foram conferidos contra os nomes do Censo.
 - **Período:** nov/2020 (lançamento do Pix, em 16/11/2020) a nov/2026, 73 meses, 5.570 municípios. Dezembro de 2026 fica de fora porque ainda não terminou.
 - **Tamanho:** os dados brutos têm cerca de 60 MB e ficam fora do git (pasta `dados/`). O repositório guarda só os resultados agregados.
 
 ## O que foi feito
 
-1. `coletor.py` baixa os 73 meses da API do Banco Central (um arquivo por mês) e a população do IBGE. Usa só a biblioteca padrão do Python, faz 4 downloads ao mesmo tempo e pode rodar de novo: pula o que já tem, menos os 3 últimos meses, que o Banco Central pode revisar.
+1. `coletor.py` baixa os 73 meses da API do Banco Central (um arquivo por mês) , a população e o contorno dos estados do IBGE. Usa só a biblioteca padrão do Python, faz 4 downloads ao mesmo tempo e pode rodar de novo: pula o que já tem, menos os 3 últimos meses, que o Banco Central pode revisar.
 2. `analise.py` confere os arquivos (mês certo, nenhum município repetido, nenhum valor negativo, nenhum mês pela metade), monta um banco SQLite e roda as 9 consultas da pasta `sql/`. Cada resultado vira um CSV em `resultados/`.
-3. O mesmo script gera os gráficos, `resultados/numeros.json`, `resultados/conclusoes.md`, o trecho de conclusões deste README e o `painel.html`.
+3. O mesmo script gera os gráficos, o mapa dos estados, `resultados/numeros.json`, `resultados/conclusoes.md`, o trecho de conclusões deste README e o `painel.html`.
 
 ### A régua principal
 
@@ -124,10 +127,18 @@ python -m venv .venv
 .venv\Scripts\python -I analise.py     # gera resultados, gráficos, README e painel
 ```
 
-Para atualizar com um mês novo, é só rodar os dois de novo.
+As imagens de divulgação (capa deste README, `og.png` da prévia do link e a imagem do post) saem de prints reais do painel, montados em `previews/composicao.html`:
+
+```
+.venv\Scripts\python -m pip install playwright
+.venv\Scripts\python -m playwright install chromium
+.venv\Scripts\python -I previews.py
+```
+
+Para atualizar com um mês novo, é só rodar o `coletor.py` e o `analise.py` de novo (e o `previews.py`, para refazer as imagens).
 
 ## Ferramentas
 
-SQL (SQLite, com CTE e funções de janela), Python (pandas, matplotlib, biblioteca padrão para a coleta), HTML, CSS e JavaScript sem biblioteca externa no painel. Painel conferido com Playwright em 1440 px, 390 px e 360 px.
+SQL (SQLite, com CTE e funções de janela), Python (pandas, matplotlib, biblioteca padrão para a coleta), HTML, CSS e JavaScript sem biblioteca externa no painel. Mapa em SVG desenhado pelo próprio `analise.py`, sem biblioteca de mapas. Painel e imagens de divulgação conferidos e gerados com Playwright (1440 px, 390 px e 360 px).
 
 [English version](README.en.md)
