@@ -511,7 +511,7 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
     </div>
 
     <ul class="indicadores" aria-label="Indicadores principais">
-      <li><span class="ind-rotulo">Campinas entre as cidades grandes</span><span class="ind-valor">{{campinas_posicao_100mil}}º</span><span class="ind-contexto">de {{cidades_100mil_ranqueadas}} cidades com 100 mil habitantes ou mais, pela parte dos moradores que paga com Pix.</span></li>
+      <li><span class="ind-rotulo">Campinas entre as cidades com 100 mil habitantes ou mais</span><span class="ind-valor">{{campinas_posicao_100mil}}º</span><span class="ind-contexto">de {{cidades_100mil_ranqueadas}} cidades nesse corte, pela parte dos moradores que paga com Pix.</span></li>
       <li><span class="ind-rotulo">Meses até metade de Campinas usar</span><span class="ind-valor">{{campinas_meses_ate_50}}<small>meses</small></span><span class="ind-contexto">Chegou em {{campinas_mes_50}}. As mais rápidas levaram {{mais_rapidas_meses}}.</span></li>
       <li><span class="ind-rotulo">Pix que vão para empresas</span><span class="ind-valor">{{pct_recebidas_empresas_ultimo_mes}}<small>%</small></span><span class="ind-contexto">No Brasil, em {{ultimo_mes}}. Em 2021 eram {{pct_para_empresas_2021}}%.</span></li>
       <li><span class="ind-rotulo">Empresas recebendo Pix em Campinas</span><span class="ind-valor">{{empresas_campinas}}</span><span class="ind-contexto">{{empresas_campinas_cresc_12m}}% a mais que um ano antes; {{empresas_campinas_multiplo}} vezes nov/2021.</span></li>
@@ -547,7 +547,8 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
           </table>
         </div>
       </details>
-      <p class="nota-tabela">As cidades contam todas as contas do Banco Central, sem amostra. O intervalo mede outra coisa: quanto a mediana do grupo muda se as cidades que entram nele fossem outras. Só com as {{pares_se_n}} do Sudeste, a diferença para a mediana é de {{campinas_dif_pares_se_txt}} ponto (intervalo de {{pares_se_ic_txt}}).</p>
+      <p class="nota-tabela">"Contra a mediana" compara cada cidade com a mediana das outras {{pares_n}}, sem Campinas ({{pares_mediana}}%), e está em resultados/estatistica_pares_mediana.csv. A coluna dif_mediana_porte de resultados/10_porte_e_pares.csv usa a mediana das {{pares_cidades_porte}}, com Campinas ({{mediana_porte_sql}}%), e por isso os valores mudam um pouco.</p>
+      <p class="nota-tabela">O Banco Central conta todas as contas, e estas {{pares_cidades_porte}} são todas as cidades do país com 500 mil habitantes ou mais. O intervalo trata o grupo como uma amostra de cidades possíveis desse porte: mostra quanto a mediana mudaria se o grupo fosse outro sorteio das mesmas cidades. A posição de Campinas, {{campinas_posicao_porte}}ª de {{pares_cidades_porte}}, não depende dessa suposição. Só com as {{pares_se_n}} do Sudeste, a diferença para a mediana é de {{campinas_dif_pares_se_txt}} ponto (intervalo de {{pares_se_ic_txt}}).</p>
     </div>
   </section>
 
@@ -582,8 +583,8 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
   <section class="secao" id="evolucao" aria-labelledby="s2">
     <div class="secao-cabeca">
       <span class="num">Pergunta 1</span>
-      <h2 id="s2">Campinas adotou o Pix antes do resto do país?</h2>
-      <p class="resposta">Sim. Em nov/2021, um ano depois do lançamento, {{pct_campinas_nov2021}}% dos moradores de Campinas já pagavam com Pix no mês, contra {{pct_brasil_nov2021}}% no Brasil. A diferença diminuiu, mas continua: {{pct_campinas}}% contra {{pct_brasil}}% hoje.</p>
+      <h2 id="s2">Campinas adotou o Pix antes que o Brasil como um todo?</h2>
+      <p class="resposta">Sim, mas a vantagem some quando a comparação é com cidades do mesmo porte. Em nov/2021, um ano depois do lançamento, {{pct_campinas_nov2021}}% dos moradores de Campinas já pagavam com Pix no mês, contra {{pct_brasil_nov2021}}% no Brasil. Hoje são {{pct_campinas}}% contra {{pct_brasil}}%, e a cidade típica com 500 mil habitantes ou mais está em {{pares_mediana}}%: a vantagem sobre o país acompanha o tamanho da cidade.</p>
       <p class="apoio">Passe o mouse ou toque no gráfico para ver cada mês.</p>
     </div>
     <div class="painel">
@@ -624,7 +625,7 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
           <tbody></tbody>
         </table>
       </div>
-      <img class="reserva-img" src="graficos/velocidade_adocao.png" alt="Barras: as 15 cidades grandes mais rápidas levaram de {{mais_rapidas_meses}} a {{rapidas15_max}} meses; Campinas, {{campinas_posicao_velocidade}}ª, levou {{campinas_meses_ate_50}}." width="1500" height="960" loading="lazy">
+      <img class="reserva-img" src="graficos/velocidade_adocao.png" alt="Barras: as 15 cidades mais rápidas entre as de 100 mil habitantes ou mais levaram de {{mais_rapidas_meses}} a {{rapidas15_max}} meses; Campinas, {{campinas_posicao_velocidade}}ª, levou {{campinas_meses_ate_50}}." width="1500" height="960" loading="lazy">
       <p class="nota-tabela">Meses contados a partir de nov/2020. Desempate pela parte dos moradores em nov/2021. Linha destacada: Campinas.</p>
     </div>
   </section>
@@ -676,7 +677,6 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
         <ol>
           <li>Em Campinas, {{campinas_de_10}} de cada 10 moradores pagaram com Pix no último mês. Quem não aceita Pix no caixa deixa de fora a forma de pagar que a maioria já usa.</li>
           <li>Metade dos Pix do país já vai para empresas, e o número de empresas recebendo Pix em Campinas cresceu {{empresas_campinas_cresc_12m}}% em um ano. A concorrência do bairro provavelmente já aceita.</li>
-          <li>Receber numa chave da empresa (CNPJ), separada da conta pessoal, deixa o caixa mais fácil de conferir e é assim que os dados do Banco Central contam o comércio.</li>
         </ol>
         <p class="nota-tabela">Leitura de dados históricos agregados. Não é recomendação financeira; custos e condições de cada banco não entram nesta análise.</p>
       </div>
@@ -695,8 +695,8 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
         <div><dt>Licença</dt><dd>Banco Central: Open Database License (ODbL), indicada na página do conjunto. IBGE (população e malha dos estados): dados abertos federais, de livre utilização citando a fonte (<a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm">Decreto 8.777/2016</a>, art. 4º).</dd></div>
         <div><dt>Período</dt><dd>{{periodo}}, {{meses}} meses e {{municipios}} municípios. Nov/2020 tem só a segunda metade do mês (o Pix começou em 16/11/2020).</dd></div>
         <div><dt>Medida</dt><dd>Pessoas físicas que pagaram ao menos um Pix no mês, dividido pela população do Censo 2022. A população inclui crianças e não é atualizada mês a mês, então a parte pode passar de 100% onde a cidade cresceu ou atrai muitas contas ({{cidades_acima_100}} cidades em {{ultimo_mes}}); essas ficam fora do ranking.</dd></div>
-        <div><dt>Empresas</dt><dd>Os Pix recebidos por empresas ficam na cidade da sede, e algumas empresas de pagamento recebem milhões por mês. Por isso, por cidade, conto empresas que receberam Pix, e não transações. A divisão entre pessoa física e empresa em número de transações é feita só no total do Brasil.</dd></div>
-        <div><dt>Cuidados</dt><dd>{{pct_pix_sem_municipio}}% dos Pix pagos por pessoas físicas vêm sem município e entram só no total do país. Um município criado depois do Censo 2022 fica fora das contas por cidade. Porte e adoção andam juntos, mas esta base não mostra o porquê.</dd></div>
+        <div><dt>Empresas</dt><dd>Os Pix recebidos por empresas ficam na cidade da sede, e algumas empresas de pagamento recebem milhões por mês. Por isso a medida por cidade é o número de empresas que receberam Pix no mês. A divisão entre pessoa física e empresa em número de transações é feita só no total do Brasil.</dd></div>
+        <div><dt>Cuidados</dt><dd>{{pct_pix_sem_municipio}}% dos Pix pagos por pessoas físicas vêm sem município e entram só no total do país. Um município criado depois do Censo 2022 fica fora das contas por cidade. A base não traz renda, agências bancárias nem idade dos moradores, e qualquer uma dessas coisas pode variar junto com o tamanho da cidade.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/pix-municipios-brasil">Ver o código no GitHub</a>
@@ -825,7 +825,7 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
     postos.forEach(function (o) {
       var c = svg("circle", { cx: o.x.toFixed(1), cy: y(o.n).toFixed(1), r: o.p[4] ? r + 2 : r,
         fill: o.p[4] ? "var(--coral)" : "var(--verde)", stroke: o.p[4] ? "var(--tinta)" : "var(--folha)", "stroke-width": o.p[4] ? 2 : 1.2 });
-      ligarDica(c, function () { return [o.p[0] + " (" + o.p[1] + ")", "Pagaram com Pix: " + pct(o.p[2]), "Contra a mediana: " + (o.p[2] - D.pares_mediana >= 0 ? "+" : "") + num(o.p[2] - D.pares_mediana, 1) + (Math.abs(o.p[2] - D.pares_mediana) >= 2 ? " pontos" : " ponto"), o.p[3]]; });
+      ligarDica(c, function () { return [o.p[0] + " (" + o.p[1] + ")", "Pagaram com Pix: " + pct(o.p[2]), "Contra a mediana: " + (o.p[5] >= 0 ? "+" : "") + num(o.p[5], 1) + (Math.abs(o.p[5]) >= 2 ? " pontos" : " ponto"), o.p[3]]; });
       s.appendChild(c);
       if (o.p[4]) camp = o;
     });
@@ -876,16 +876,20 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
       var t = svg("text", { x: m.e - 6, y: y(g) + 4, "text-anchor": "end" }); t.textContent = g + "%"; s.appendChild(t);
     });
     ANOS.forEach(function (a, i) { var t = svg("text", { x: x(i), y: H - 6, "text-anchor": "middle" }); t.textContent = a; s.appendChild(t); });
-    var ultimosY = [];
+    var rotulos = [];
     series.forEach(function (sr) {
       var d = ""; sr[0].forEach(function (v, i) { if (v === null) return; d += (d ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1); });
       s.appendChild(svg("path", { d: d, fill: "none", stroke: sr[1], "stroke-width": 2.5, "stroke-linejoin": "round" }));
       var v = sr[0][sr[0].length - 1];
-      var yy = y(v);
-      ultimosY.forEach(function (o) { if (Math.abs(o - yy) < 13) yy = o + (yy >= o ? 13 : -13); });
-      ultimosY.push(yy);
       s.appendChild(svg("circle", { cx: x(ANOS.length - 1), cy: y(v), r: 4, fill: sr[1] }));
-      var t = svg("text", { x: x(ANOS.length - 1) + 8, y: yy + 4, class: "rot" }); t.textContent = sr[2].length > 9 ? sr[2].slice(0, 8) + "…" : sr[2]; s.appendChild(t);
+      rotulos.push({ y: y(v), texto: sr[2].length > 9 ? sr[2].slice(0, 8) + "…" : sr[2] });
+    });
+    // rótulos em ordem de altura, com 15 px entre um e outro; se o último passar do eixo, todos sobem juntos
+    rotulos.sort(function (a, b) { return a.y - b.y; });
+    for (var i = 1; i < rotulos.length; i++) if (rotulos[i].y - rotulos[i - 1].y < 15) rotulos[i].y = rotulos[i - 1].y + 15;
+    var sobra = rotulos[rotulos.length - 1].y - (H - m.b);
+    rotulos.forEach(function (r) {
+      var t = svg("text", { x: x(ANOS.length - 1) + 8, y: (sobra > 0 ? r.y - sobra : r.y) + 4, class: "rot" }); t.textContent = r.texto; s.appendChild(t);
     });
     return s;
   }
@@ -902,7 +906,7 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
     function cartao(rot, val, ctx) { var li = el("li"); li.appendChild(el("span", "c-rotulo", rot)); li.appendChild(el("span", "c-valor", val)); li.appendChild(el("span", "c-geral", ctx)); ul.appendChild(li); }
     var dif = c[3] - D.brasil;
     cartao("Pagaram com Pix em " + ANOS[5], pct(c[3]), (dif >= 0 ? "+" : "") + num(dif, 1) + " pontos contra o Brasil (" + pct(D.brasil) + ")");
-    cartao("Posição entre cidades grandes", c[6] ? c[6] + "º" : "fora", c[6] ? "pela parte dos moradores, cidades com 100 mil hab. ou mais" : (c[2] < 100000 ? "menos de 100 mil habitantes" : "passa de 100%"));
+    cartao("Posição entre cidades com 100 mil hab. ou mais", c[6] ? c[6] + "º" : "fora", c[6] ? "pela parte dos moradores que pagou com Pix" : (c[2] < 100000 ? "menos de 100 mil habitantes" : "passa de 100%"));
     cartao("Pix por morador no mês", num(c[4], 1), "pagos por pessoas físicas. Campinas: " + num(CAMP[4], 1));
     cartao("Empresas recebendo Pix", num(c[5], 1), "por mil moradores. Campinas: " + num(CAMP[5], 1));
     alvo.appendChild(ul);

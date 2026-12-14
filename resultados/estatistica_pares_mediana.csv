@@ -1,0 +1,42 @@
+posicao_no_porte,nome,uf,regiao,pct_pagaram,municipio_ibge,mediana_sem_campinas,dif_mediana_sem_campinas
+1,Salvador,BA,Nordeste,88.26,2927408,81.895,6.37
+2,São Luís,MA,Nordeste,86.67,2111300,81.895,4.78
+3,Brasília,DF,Centro-Oeste,86.27,5300108,81.895,4.38
+4,Curitiba,PR,Sul,86.23,4106902,81.895,4.34
+5,São Paulo,SP,Sudeste,86.22,3550308,81.895,4.33
+6,Belo Horizonte,MG,Sudeste,86.18,3106200,81.895,4.29
+7,Belém,PA,Norte,85.68,1501402,81.895,3.79
+8,Florianópolis,SC,Sul,85.61,4205407,81.895,3.72
+9,Natal,RN,Nordeste,85.18,2408102,81.895,3.29
+10,Guarulhos,SP,Sudeste,85.06,3518800,81.895,3.17
+11,Osasco,SP,Sudeste,84.91,3534401,81.895,3.02
+12,Porto Alegre,RS,Sul,84.53,4314902,81.895,2.64
+13,Recife,PE,Nordeste,84.29,2611606,81.895,2.4
+14,Manaus,AM,Norte,84.22,1302603,81.895,2.33
+15,Fortaleza,CE,Nordeste,84.09,2304400,81.895,2.2
+16,Goiânia,GO,Centro-Oeste,83.53,5208707,81.895,1.64
+17,Cuiabá,MT,Centro-Oeste,83.12,5103403,81.895,1.23
+18,Duque de Caxias,RJ,Sudeste,83.04,3301702,81.895,1.15
+19,Rio de Janeiro,RJ,Sudeste,82.4,3304557,81.895,0.51
+20,Contagem,MG,Sudeste,82.07,3118601,81.895,0.17
+21,São José dos Campos,SP,Sudeste,81.72,3549904,81.895,-0.17
+22,Campinas,SP,Sudeste,81.58,3509502,81.895,-0.31
+23,Aracaju,SE,Nordeste,81.51,2800308,81.895,-0.38
+24,Uberlândia,MG,Sudeste,81.37,3170206,81.895,-0.52
+25,São Bernardo do Campo,SP,Sudeste,79.99,3548708,81.895,-1.91
+26,João Pessoa,PB,Nordeste,79.81,2507507,81.895,-2.08
+27,Campo Grande,MS,Centro-Oeste,79.29,5002704,81.895,-2.6
+28,Aparecida de Goiânia,GO,Centro-Oeste,78.75,5201405,81.895,-3.14
+29,Nova Iguaçu,RJ,Sudeste,78.66,3303500,81.895,-3.23
+30,Teresina,PI,Nordeste,78.49,2211001,81.895,-3.41
+31,Sorocaba,SP,Sudeste,78.39,3552205,81.895,-3.5
+32,Santo André,SP,Sudeste,78.37,3547809,81.895,-3.52
+33,Ribeirão Preto,SP,Sudeste,77.82,3543402,81.895,-4.08
+34,Joinville,SC,Sul,77.51,4209102,81.895,-4.38
+35,Maceió,AL,Nordeste,77.03,2704302,81.895,-4.86
+36,Jaboatão dos Guararapes,PE,Nordeste,75.89,2607901,81.895,-6.0
+37,Londrina,PR,Sul,75.78,4113700,81.895,-6.11
+38,Feira de Santana,BA,Nordeste,75.61,2910800,81.895,-6.28
+39,Serra,ES,Sudeste,75.39,3205002,81.895,-6.5
+40,Juiz de Fora,MG,Sudeste,74.34,3136702,81.895,-7.55
+41,São Gonçalo,RJ,Sudeste,72.6,3304904,81.895,-9.3

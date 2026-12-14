@@ -94,7 +94,7 @@ body { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; color: var(--tinta)
   var ultimo = n.ultimo_mes;
   document.getElementById("pct-campinas").textContent = br(n.pct_campinas, 1) + "%";
   document.getElementById("frase").innerHTML = "dos moradores de <b>Campinas</b> pagaram com Pix em " + ultimo +
-    ". <span class=\"cinza\">No Brasil, " + br(n.pct_brasil, 1) + "%.</span>";
+    ". <span class=\"cinza\">No Brasil, " + br(n.pct_brasil, 1) + "%; na cidade típica com 500 mil habitantes ou mais, " + br(n.pares_mediana, 1) + "%.</span>";
   var marcas = [
     "<b>" + br(n.municipios, 0) + "</b> cidades",
     "<b>" + n.meses + "</b> meses",

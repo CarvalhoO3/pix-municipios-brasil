@@ -254,6 +254,13 @@ def estatistica(res):
     ic = intervalo(camp["pct_pagaram"] - medianas)
     linhas.append(["Campinas menos a mediana das outras cidades de 500 mil+ (pontos)",
                    round(dif, 1), *ic, None, len(pares)])
+    # coluna "Contra a mediana" do painel: cada cidade do grupo contra a mesma régua,
+    # a mediana das outras 40 (sem Campinas), sem arredondar a mediana antes da conta.
+    # Em 10_porte_e_pares.csv, dif_mediana_porte usa a mediana das 41, com Campinas.
+    contra = grandes[["posicao_no_porte", "nome", "uf", "regiao", "pct_pagaram", "municipio_ibge"]].copy()
+    contra["mediana_sem_campinas"] = np.median(pares)
+    contra["dif_mediana_sem_campinas"] = (contra["pct_pagaram"] - np.median(pares)).round(2)
+    contra.to_csv(RESULTADOS / "estatistica_pares_mediana.csv", index=False, encoding="utf-8")
     # o mesmo, só com as cidades grandes do Sudeste (mesma região de Campinas)
     se = grandes[(grandes["regiao"] == "Sudeste") & (grandes["municipio_ibge"] != CAMPINAS)]["pct_pagaram"].to_numpy()
     med_se = np.median(rng.choice(se, (SORTEIOS, len(se))), axis=1)
@@ -277,8 +284,9 @@ def estatistica(res):
     # o acaso dá uma diferença tão grande quanto a observada
     p_livre = (1 + sum(abs(dif_medianas(rng.permutation(grande))) >= abs(d_meses)
                        for _ in range(SORTEIOS))) / (SORTEIOS + 1)
-    # comparação justa: embaralha só dentro de cada região, para a região não
-    # explicar a diferença (o Nordeste tem mais cidades médias e chegou depois)
+    # embaralha só dentro de cada região: as regiões chegaram a 50% em ritmos
+    # diferentes e a parte de cidades de 500 mil+ muda de uma para outra
+    # (estatistica_porte_regiao.csv); assim a mistura entre regiões não gera a diferença
     grupos = [np.flatnonzero(vel["regiao"].to_numpy() == r) for r in REGIOES.values()]
     def embaralha_na_regiao():
         m = grande.copy()
@@ -299,6 +307,10 @@ def estatistica(res):
     por_regiao = por_regiao.reset_index()
     por_regiao["diferenca_meses"] = (por_regiao["mediana_meses_100 a 500 mil"]
                                      - por_regiao["mediana_meses_500 mil ou mais"])
+    # quanto do grupo de cada região é de 500 mil ou mais (a mistura que a permutação por região segura)
+    por_regiao["pct_cidades_500mil"] = (100 * por_regiao["cidades_500 mil ou mais"]
+                                        / (por_regiao["cidades_500 mil ou mais"]
+                                           + por_regiao["cidades_100 a 500 mil"])).round(1)
     por_regiao.to_csv(RESULTADOS / "estatistica_porte_regiao.csv", index=False, encoding="utf-8")
 
     # c) correlação de Spearman entre população e meses, com intervalo
@@ -334,6 +346,7 @@ def estatistica(res):
         "meses_mediana_medias": round(float(medianas_meses[False]), 1),
         "cidades_grandes_n": int(grande.sum()),
         "cidades_medias_n": int((~grande).sum()),
+        "pct_cidades_500mil_geral": round(100 * float(grande.mean()), 1),
         "meses_dif_porte": round(float(d_meses), 1),
         "meses_dif_porte_ic_inf": ic_meses[0],
         "meses_dif_porte_ic_sup": ic_meses[1],
@@ -520,7 +533,7 @@ def conclusoes(n):
         f"habitantes ou mais que entram no ranking, Campinas fica em {n['campinas_posicao_100mil']}º.",
         f"Velocidade: Campinas levou {n['campinas_meses_ate_50']} meses para metade dos moradores pagar com "
         f"Pix no mês ({n['campinas_mes_50']}) e ficou em {n['campinas_posicao_velocidade']}º entre "
-        f"{n['cidades_100mil']} cidades grandes. As mais rápidas, com {n['mais_rapidas_meses']} meses "
+        f"as {n['cidades_100mil']} cidades com 100 mil habitantes ou mais. As mais rápidas, com {n['mais_rapidas_meses']} meses "
         f"({n['mais_rapidas_mes']}), foram {rapidas}. A mais lenta foi {n['mais_lenta']}, com "
         f"{n['mais_lenta_meses']} meses. Cidade maior tendeu a chegar antes: a correlação de Spearman entre "
         f"população e meses foi de {br(n['spearman_pop_meses'], 2)} (intervalo de 95%: {br(n['spearman_ic_inf'], 2)} a "
@@ -635,8 +648,7 @@ def painel(res, n, linhas, con=None):
                for r in cid.itertuples()]
     s = res["08_serie_campinas_rmc_brasil"]
     v = res["02_velocidade_adocao"]
-    pares = res["10_porte_e_pares"]
-    pares = pares[pares["porte"] == "500 mil ou mais"]
+    pares = pd.read_csv(RESULTADOS / "estatistica_pares_mediana.csv")
     dados = {
         "serie": {"meses": [nome_mes(m) for m in s["anomes"]], "campinas": s["campinas"].tolist(),
                   "rmc": s["rmc"].tolist(), "brasil": s["brasil"].tolist()},
@@ -650,7 +662,8 @@ def painel(res, n, linhas, con=None):
                      for r in res["04_pessoa_fisica_empresa"].itertuples()],
         "cidades": cidades,
         "brasil": n["pct_brasil"],
-        "pares": [[r.nome, r.uf, r.pct_pagaram, r.regiao, int(r.municipio_ibge == CAMPINAS)]
+        "pares": [[r.nome, r.uf, r.pct_pagaram, r.regiao, int(r.municipio_ibge == CAMPINAS),
+                   r.dif_mediana_sem_campinas]
                   for r in pares.itertuples()],
         "pares_mediana": n["pares_mediana"],
         "pares_ic": [n["pares_mediana_ic_inf"], n["pares_mediana_ic_sup"]],
@@ -692,6 +705,8 @@ def painel(res, n, linhas, con=None):
         "campinas_dif_pares_se_txt": sinal(n["campinas_dif_pares_se"]),
         "pares_se_ic_txt": f"{sinal(n['campinas_dif_pares_se_ic_inf'])} a {sinal(n['campinas_dif_pares_se_ic_sup'])}",
         "sorteios_txt": br(n["sorteios_bootstrap"], 0),
+        "mediana_porte_sql": br(float(res["10_porte_e_pares"].loc[
+            res["10_porte_e_pares"]["porte"] == "500 mil ou mais", "mediana_porte"].iloc[0]), 2),
         "meses_mediana_grandes": br(n["meses_mediana_grandes"], 0),
         "meses_mediana_medias": br(n["meses_mediana_medias"], 0),
         "meses_dif_porte": br(n["meses_dif_porte"], 0),
@@ -702,7 +717,7 @@ def painel(res, n, linhas, con=None):
         "pares_linhas": "\n".join(
             f'<tr{DESTAQUE_SP if r.municipio_ibge == CAMPINAS else ""}><td class="num">{int(r.posicao_no_porte)}º</td>'
             f'<td>{r.nome} ({r.uf})</td><td>{r.regiao}</td><td class="num">{br(r.pct_pagaram)}%</td>'
-            f'<td class="num">{sinal(r.pct_pagaram - n["pares_mediana"])}</td></tr>'
+            f'<td class="num">{sinal(r.dif_mediana_sem_campinas)}</td></tr>'
             for r in pares.itertuples()),
         "dados_json": json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
     })
