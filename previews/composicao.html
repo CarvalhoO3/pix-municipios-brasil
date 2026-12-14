@@ -5,44 +5,44 @@
 <title>Composição das imagens de divulgação</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Sans:wght@400;500;600;700&display=block">
 <style>
 /* Peças de divulgação do painel (post do LinkedIn, og:image e capa do README).
-   Renderizadas pelo previews.py com Playwright. Mesmas cores do portfólio. */
+   Renderizadas pelo previews.py com Playwright. Mesmas cores do painel: verde-noite, verde-petróleo e coral. */
 :root {
-  --papel: #ECEEE9; --papel-2: #E1E5DE; --folha: #F7F8F5; --tinta: #18202D; --grafite: #475163;
-  --cobalto: #2B45D8; --cobalto-escuro: #1F34AE; --noite: #131F70; --marca-texto: #F2C230;
+  --papel: #0D2621; --folha: #FFFFFF; --tinta: #E6F2EE; --grafite: #A9C6BC;
+  --verde: #0B7A6B; --verde-escuro: #075A4F; --coral: #E4572E;
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { background: var(--papel); }
-body { font-family: "Schibsted Grotesk", "Segoe UI", sans-serif; color: var(--tinta); -webkit-font-smoothing: antialiased; }
+body { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; color: var(--tinta); -webkit-font-smoothing: antialiased; }
 .peca { position: relative; overflow: hidden; background: var(--papel); }
-.logo { display: inline-flex; align-items: center; gap: 0.45em; font-weight: 700; letter-spacing: -0.01em; }
+.logo { font-family: "Bricolage Grotesque", sans-serif; display: inline-flex; align-items: center; gap: 0.45em; font-weight: 700; letter-spacing: -0.01em; }
 .logo svg { width: 1.05em; height: 1.05em; }
-.numero { font-weight: 800; letter-spacing: -0.055em; line-height: 0.84; white-space: nowrap; }
-.numero span { background: linear-gradient(transparent 62%, var(--marca-texto) 62%, var(--marca-texto) 91%, transparent 91%); padding-right: 0.03em; }
+.numero { font-family: "Bricolage Grotesque", sans-serif; color: #fff; font-weight: 800; letter-spacing: -0.055em; line-height: 0.84; white-space: nowrap; }
+.numero span { display: inline-block; line-height: 0.9; border-bottom: 0.06em solid var(--coral); padding-right: 0.03em; }
 .frase { line-height: 1.22; letter-spacing: -0.015em; font-weight: 500; text-wrap: balance; }
-.frase b { font-weight: 750; }
+.frase b { font-weight: 700; color: #fff; }
 .frase .cinza { color: var(--grafite); }
 .marcas { display: flex; flex-wrap: wrap; list-style: none; padding: 0; }
-.marcas li { display: inline-flex; align-items: center; gap: 0.4em; border: 2px solid rgba(24, 32, 45, 0.22); border-radius: 999px; font-weight: 650; letter-spacing: -0.01em; background: var(--folha); }
+.marcas li { display: inline-flex; align-items: center; gap: 0.4em; border: 2px solid rgba(230, 242, 238, 0.28); border-radius: 999px; font-weight: 600; letter-spacing: -0.01em; background: rgba(230, 242, 238, 0.06); }
 .marcas li b { font-weight: 800; }
 .assinatura { color: var(--grafite); font-weight: 550; }
-.assinatura b { color: var(--tinta); font-weight: 750; }
+.assinatura b { color: #fff; font-weight: 700; }
 
 /* Aparelhos com os prints reais do painel */
 .janela { position: absolute; border-radius: 14px; overflow: hidden; background: var(--folha);
   box-shadow: 0 2px 4px rgba(10, 16, 40, 0.25), 0 30px 60px -18px rgba(10, 16, 40, 0.55); }
-.janela-barra { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; background: #DADFD6; border-bottom: 1px solid rgba(24, 32, 45, 0.12); }
-.janela-barra i { width: 11px; height: 11px; border-radius: 50%; background: #B5BBB1; }
-.janela-barra span { margin-left: 14px; flex: 1; height: 20px; border-radius: 6px; background: var(--folha); font-size: 12px; line-height: 20px; padding-left: 10px; color: var(--grafite); }
+.janela-barra { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; background: #DCE7E3; border-bottom: 1px solid rgba(13, 38, 33, 0.12); }
+.janela-barra i { width: 11px; height: 11px; border-radius: 50%; background: #AFC2BB; }
+.janela-barra span { margin-left: 14px; flex: 1; height: 20px; border-radius: 6px; background: var(--folha); font-size: 12px; line-height: 20px; padding-left: 10px; color: #42564F; }
 .janela img { display: block; width: 100%; }
 .celular { position: absolute; padding: 9px; border-radius: 42px; background: #0E141F;
   box-shadow: inset 0 0 0 2px #2A3242, 0 2px 4px rgba(10, 16, 40, 0.3), 0 36px 60px -16px rgba(10, 16, 40, 0.6); }
-.celular .tela { display: block; padding-top: 30px; border-radius: 33px; overflow: hidden; background: var(--papel); }
+.celular .tela { display: block; padding-top: 30px; border-radius: 33px; overflow: hidden; background: #0D2621; }
 .celular img { display: block; width: 100%; }
 .celular::after { content: ""; position: absolute; top: 19px; left: 50%; width: 30%; height: 20px; transform: translateX(-50%); border-radius: 999px; background: #0E141F; }
-.palco { position: absolute; border-radius: 28px; background: radial-gradient(120% 90% at 85% 10%, #3A55E6 0%, var(--cobalto) 45%, var(--cobalto-escuro) 100%); overflow: hidden; }
+.palco { position: absolute; border-radius: 28px; background: radial-gradient(120% 90% at 85% 10%, #1FA08C 0%, var(--verde) 45%, var(--verde-escuro) 100%); overflow: hidden; }
 .palco::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.07) 0 1px, transparent 1px 10%); }
 
 /* ---------- Post do LinkedIn: 1080 x 1350 ---------- */
@@ -54,7 +54,7 @@ body { font-family: "Schibsted Grotesk", "Segoe UI", sans-serif; color: var(--ti
 .post .janela { left: 72px; top: 622px; width: 720px; }
 .post .celular { left: 744px; top: 598px; width: 252px; }
 .post .marcas { position: absolute; left: 72px; right: 60px; top: 1100px; gap: 12px; }
-.post .marcas li { font-size: 31px; padding: 8px 22px; }
+.post .marcas li { font-size: 27px; padding: 8px 18px; }
 .post .assinatura { position: absolute; left: 72px; top: 1262px; font-size: 30px; }
 
 /* ---------- og:image e capa do README: 1200 x 630 ---------- */
@@ -74,7 +74,7 @@ body { font-family: "Schibsted Grotesk", "Segoe UI", sans-serif; color: var(--ti
 </head>
 <body>
 <div class="peca" id="peca">
-  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="#18202D"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="#18202D"/></svg>Pix no Brasil, cidade por cidade</div>
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="#E6F2EE"/><rect x="13" y="9" width="6" height="19" fill="#E4572E"/><rect x="22" y="4" width="6" height="24" fill="#E6F2EE"/></svg>Pix no Brasil, cidade por cidade</div>
   <p class="numero"><span id="pct-campinas"></span></p>
   <p class="frase" id="frase"></p>
   <div class="palco"></div>
@@ -98,7 +98,7 @@ body { font-family: "Schibsted Grotesk", "Segoe UI", sans-serif; color: var(--ti
   var marcas = [
     "<b>" + br(n.municipios, 0) + "</b> cidades",
     "<b>" + n.meses + "</b> meses",
-    "Banco Central + IBGE",
+    "intervalo por bootstrap",
     "SQL + Python"
   ];
   document.getElementById("marcas").innerHTML = marcas.map(function (m) { return "<li>" + m + "</li>"; }).join("");

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pix no Brasil, cidade por cidade | Luan Carvalho</title>
 <meta name="description" content="Painel com o uso do Pix em {{municipios}} municípios de {{periodo}}: quem adotou mais rápido, Campinas e região, pessoa física x empresa. Dados do Banco Central e do IBGE.">
-<meta name="theme-color" content="#ECEEE9">
+<meta name="theme-color" content="#0D2621">
 <link rel="canonical" href="https://carvalhoo3.github.io/pix-municipios-brasil/painel.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
@@ -21,28 +21,30 @@
 <meta name="twitter:title" content="Pix no Brasil, cidade por cidade">
 <meta name="twitter:description" content="{{pct_campinas}}% dos moradores de Campinas pagaram com Pix em {{ultimo_mes}}; no Brasil, {{pct_brasil}}%. {{municipios}} municípios, {{meses}} meses, SQL e Python.">
 <meta name="twitter:image" content="https://carvalhoo3.github.io/pix-municipios-brasil/og.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%230D2621'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23E4572E'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%230D2621'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
-   cobalto para ação e marca-texto amarelo só no dado que importa (Campinas).
-   Detalhe próprio deste painel: a régua "de cada 100 moradores". */
+/* Identidade própria deste painel: papel verde-gelo, tinta verde-noite, verde-petróleo
+   para as cidades e para ação, coral só em Campinas. Títulos em Bricolage Grotesque,
+   texto em IBM Plex Sans. Topo em faixa escura com a pergunta e a resposta. */
 :root {
-  --papel: #ECEEE9;
-  --papel-2: #E1E5DE;
-  --folha: #F7F8F5;
-  --tinta: #18202D;
-  --grafite: #475163;
-  --linha: rgba(24, 32, 45, 0.16);
-  --linha-forte: rgba(24, 32, 45, 0.32);
-  --cobalto: #2B45D8;
-  --cobalto-escuro: #1F34AE;
-  --marca-texto: #F2C230;
-  --abaixo: #7D8696;
+  --papel: #F1F6F4;
+  --papel-2: #E1EBE7;
+  --folha: #FFFFFF;
+  --tinta: #0D2621;
+  --grafite: #42564F;
+  --linha: rgba(13, 38, 33, 0.15);
+  --linha-forte: rgba(13, 38, 33, 0.32);
+  --verde: #0B7A6B;
+  --verde-escuro: #075A4F;
+  --coral: #E4572E;
+  --violeta: #6B4FA0;
+  --abaixo: #7A8A84;
 
-  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte-titulo: "Bricolage Grotesque", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --pequeno: 0.875rem;
   --mini: 0.8125rem;
@@ -67,11 +69,11 @@ body {
 }
 /* números tabulares só onde os valores se alinham (nesta fonte a pontuação também fica larga) */
 td.num { font-variant-numeric: tabular-nums; }
-::selection { background: var(--marca-texto); color: var(--tinta); }
-a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
-h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+::selection { background: var(--coral); color: var(--tinta); }
+a { color: var(--verde); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--verde-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; font-family: var(--fonte-titulo); line-height: 1.08; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
 p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
 .pular:focus { top: 1rem; color: var(--papel); }
@@ -91,7 +93,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
 .cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
 .cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
-.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.cabecalho nav a:hover { color: var(--verde); text-decoration: underline; }
 .nav-secao { display: none; }
 @media (min-width: 52rem) { .nav-secao { display: list-item; } }
 @media (max-width: 24rem) { .marca small { display: none; } }
@@ -103,7 +105,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
 .topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
 .grifo {
-  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  background: linear-gradient(transparent 58%, var(--coral) 58%, var(--coral) 92%, transparent 92%);
   padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 
@@ -118,7 +120,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 
 /* Seções: pergunta e resposta à esquerda, a prova à direita */
 .secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
-.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--verde); margin-bottom: 0.5rem; }
 .secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
 .resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
 .secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
@@ -145,7 +147,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .chip:active { transform: scale(0.97); }
 .chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
 .opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: var(--mini); color: var(--grafite); cursor: pointer; }
-.opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--cobalto); margin: 0; }
+.opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--verde); margin: 0; }
 .campo { display: grid; gap: 0.35rem; min-width: 0; }
 .campo label { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
 select, input[type="search"] {
@@ -169,9 +171,9 @@ button.barra { cursor: pointer; }
 .barra.ativa .barra-nome { font-weight: 700; }
 .barra-nome { grid-column: 1 / -1; font-size: var(--mini); line-height: 1.3; }
 .barra-trilho { position: relative; height: 0.85rem; }
-.barra-cheia { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; background: var(--cobalto); transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
+.barra-cheia { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; background: var(--verde); transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
 .barra-cheia.abaixo { background: var(--abaixo); }
-.barra-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.barra-cheia.marcada { background: var(--coral); box-shadow: inset 0 0 0 1.5px var(--tinta); }
 .barra-media { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; border-left: 2px dashed var(--tinta); }
 .barra-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
 @media (min-width: 40rem) {
@@ -187,7 +189,7 @@ button.barra { cursor: pointer; }
 .colunas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; align-items: end; height: 15rem; margin: 0; padding: 1.5rem 0 0; list-style: none; border-bottom: 1px solid var(--linha-forte); }
 .coluna { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 3px 3px 0 0; }
 .coluna:hover .coluna-cheia, .coluna:focus-visible .coluna-cheia { filter: brightness(1.2); }
-.coluna-cheia { width: 100%; height: 100%; background: var(--cobalto); border-radius: 3px 3px 0 0; transform-origin: bottom; transition: transform 520ms var(--saida); }
+.coluna-cheia { width: 100%; height: 100%; background: var(--verde); border-radius: 3px 3px 0 0; transform-origin: bottom; transition: transform 520ms var(--saida); }
 .coluna-cheia.fora { background: var(--abaixo); }
 .coluna-valor { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.6875rem; font-weight: 700; white-space: nowrap; }
 .coluna-valor.esconde-celular { display: none; }
@@ -199,7 +201,7 @@ button.barra { cursor: pointer; }
 .dica {
   position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
   padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
-  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(13, 38, 33, 0.22);
   opacity: 0; transition: opacity 120ms;
 }
 .dica.visivel { opacity: 1; }
@@ -233,13 +235,13 @@ tbody tr:hover { background: var(--papel); }
 td.nome { min-width: 9rem; }
 td.mini-barra { min-width: 6.5rem; font-weight: 650; }
 .trilho { position: relative; display: block; height: 0.5rem; margin-top: 0.3rem; background: var(--papel-2); border-radius: 2px; }
-.trilho > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--cobalto); }
+.trilho > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--verde); }
 .trilho > span.abaixo { background: var(--abaixo); }
 .trilho > i { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--tinta); }
 .vazio { padding: 1.5rem 0.75rem; text-align: center; color: var(--grafite); }
 .nota-tabela { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
 details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
-details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--verde); cursor: pointer; }
 details.ver-tabela summary:hover { text-decoration: underline; }
 
 /* Imagens de reserva: aparecem só sem JavaScript */
@@ -262,8 +264,8 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 }
 .botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
 .botao:active { transform: scale(0.97); }
-.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
-.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+.botao-principal { background: var(--verde); border-color: var(--verde); color: #fff; }
+.botao-principal:hover { background: var(--verde-escuro); border-color: var(--verde-escuro); color: #fff; }
 
 .rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
 .rodape p { margin: 0; max-width: 70ch; }
@@ -284,11 +286,11 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .regua li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 3.75rem; gap: 0.75rem; align-items: center; font-size: var(--pequeno); }
 .regua .nome { font-weight: 650; }
 .regua .trilho-grande { position: relative; height: 1.6rem; border-radius: 4px; background: var(--papel-2); box-shadow: inset 0 0 0 1px var(--linha); overflow: hidden; }
-.regua .cheio { position: absolute; inset: 0 auto 0 0; background: var(--cobalto); border-radius: 4px 0 0 4px; transform-origin: left; animation: encher 900ms var(--saida) both; }
-.regua li.destaque .cheio { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.regua .cheio { position: absolute; inset: 0 auto 0 0; background: var(--verde); border-radius: 4px 0 0 4px; transform-origin: left; animation: encher 900ms var(--saida) both; }
+.regua li.destaque .cheio { background: var(--coral); box-shadow: inset 0 0 0 1.5px var(--tinta); }
 .regua li.neutro .cheio { background: var(--abaixo); }
 .regua .valor { font-weight: 750; font-size: 1.125rem; text-align: right; }
-.regua .trilho-grande::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(247, 248, 245, 0.85) calc(10% - 1px) 10%); }
+.regua .trilho-grande::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(255, 255, 255, 0.85) calc(10% - 1px) 10%); }
 @keyframes encher { from { transform: scaleX(0); } to { transform: none; } }
 .regua-nota { margin: 1.1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--linha); font-size: var(--pequeno); color: var(--grafite); max-width: none; }
 @media (max-width: 30rem) { .regua li { grid-template-columns: 5.25rem minmax(0, 1fr) 3.4rem; gap: 0.5rem; } }
@@ -300,7 +302,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .atalhos { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: -0.25rem 0 1.25rem; }
 .cidade-titulo { font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem); letter-spacing: -0.03em; margin: 0 0 0.25rem; }
 .cidade-sub { color: var(--grafite); font-size: var(--pequeno); margin: 0 0 1rem; }
-.aviso { padding: 0.75rem 0.9rem; border-left: 3px solid var(--marca-texto); background: var(--papel); font-size: var(--pequeno); margin: 0 0 1rem; max-width: none; }
+.aviso { padding: 0.75rem 0.9rem; border-left: 3px solid var(--coral); background: var(--papel); font-size: var(--pequeno); margin: 0 0 1rem; max-width: none; }
 .mini-linha { width: 100%; height: auto; display: block; overflow: visible; }
 .mini-linha text { font-family: var(--fonte); font-size: 11px; fill: var(--grafite); }
 .mini-linha .rot { font-weight: 700; fill: var(--tinta); }
@@ -318,7 +320,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .legenda li { display: inline-flex; align-items: center; gap: 0.45rem; }
 .legenda i { display: inline-block; width: 1.1rem; height: 3px; border-radius: 2px; }
 
-tr.destaque td { background: color-mix(in srgb, var(--marca-texto) 32%, transparent); font-weight: 650; }
+tr.destaque td { background: color-mix(in srgb, var(--coral) 32%, transparent); font-weight: 650; }
 .filtros { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
 @media (min-width: 44rem) { .filtros { grid-template-columns: 2fr 1fr; align-items: end; } }
 .contagem { font-size: var(--mini); color: var(--grafite); margin: 0 0 0.5rem; max-width: none; }
@@ -338,27 +340,27 @@ tr.destaque td { background: color-mix(in srgb, var(--marca-texto) 32%, transpar
 .topo h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem); letter-spacing: -0.035em; line-height: 1.02; max-width: 16ch; margin-bottom: 1.5rem; }
 .manchete { display: grid; gap: 0.75rem; margin: 0 0 1.75rem; max-width: none; }
 .manchete-numero { font-size: clamp(4.5rem, 2.4rem + 9.5vw, 9.75rem); font-weight: 800; letter-spacing: -0.05em; line-height: 0.86; }
-.manchete-numero .grifo { background: linear-gradient(transparent 62%, var(--marca-texto) 62%, var(--marca-texto) 90%, transparent 90%); padding: 0 0.04em 0 0; }
+.manchete-numero .grifo { background: linear-gradient(transparent 62%, var(--coral) 62%, var(--coral) 90%, transparent 90%); padding: 0 0.04em 0 0; }
 .manchete-texto { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 40ch; text-wrap: pretty; }
 .topo-acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.botao-principal { box-shadow: 0 1px 2px rgba(24, 32, 45, 0.18), 0 6px 16px -6px rgba(43, 69, 216, 0.55); }
+.botao-principal { box-shadow: 0 1px 2px rgba(13, 38, 33, 0.18), 0 6px 16px -6px rgba(11, 122, 107, 0.5); }
 .ficha { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem 1rem; margin: 2rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--linha); }
 .ficha div { display: flex; flex-direction: column-reverse; gap: 0.1rem; min-width: 0; }
 .ficha dd { margin: 0; font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; }
 .ficha dt { font-size: var(--mini); color: var(--grafite); line-height: 1.3; }
 @media (max-width: 26rem) { .ficha { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0.9rem; } }
 
-.mapa-bloco { margin: 0; padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); background: var(--folha); border: 1px solid var(--linha); border-radius: 10px; box-shadow: 0 1px 2px rgba(24, 32, 45, 0.06), 0 18px 40px -24px rgba(24, 32, 45, 0.35); min-width: 0; }
+.mapa-bloco { margin: 0; padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); background: var(--folha); border: 1px solid var(--linha); border-radius: 10px; box-shadow: 0 1px 2px rgba(13, 38, 33, 0.06), 0 18px 40px -24px rgba(13, 38, 33, 0.35); min-width: 0; }
 .mapa-caixa { position: relative; max-width: 34rem; margin: 0 auto; }
 .mapa { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
 .mapa path { stroke: var(--folha); stroke-width: 1.2; stroke-linejoin: round; transition: opacity var(--rapido) var(--saida), stroke var(--rapido); }
-.mapa .f1, .mapa-legenda .f1 { fill: #DDE2F6; background: #DDE2F6; }
-.mapa .f2, .mapa-legenda .f2 { fill: #A3AFEC; background: #A3AFEC; }
-.mapa .f3, .mapa-legenda .f3 { fill: #6B80E4; background: #6B80E4; }
-.mapa .f4, .mapa-legenda .f4 { fill: #2B45D8; background: #2B45D8; }
-.mapa .f5, .mapa-legenda .f5 { fill: #131F70; background: #131F70; }
+.mapa .f1, .mapa-legenda .f1 { fill: #D5EFE9; background: #D5EFE9; }
+.mapa .f2, .mapa-legenda .f2 { fill: #9FD6CA; background: #9FD6CA; }
+.mapa .f3, .mapa-legenda .f3 { fill: #5DB3A3; background: #5DB3A3; }
+.mapa .f4, .mapa-legenda .f4 { fill: #1E8574; background: #1E8574; }
+.mapa .f5, .mapa-legenda .f5 { fill: #0A4A40; background: #0A4A40; }
 .mapa .acima { fill: url(#hachura); }
-.mapa-legenda .acima { background: repeating-linear-gradient(45deg, #E1E5DE 0 3px, #7D8696 3px 5px); }
+.mapa-legenda .acima { background: repeating-linear-gradient(45deg, #E1EBE7 0 3px, #7A8A84 3px 5px); }
 .com-js .mapa path { cursor: crosshair; }
 .ufs.apontando path { opacity: 0.45; }
 .ufs.apontando path.ativo { opacity: 1; }
@@ -367,13 +369,13 @@ tr.destaque td { background: color-mix(in srgb, var(--marca-texto) 32%, transpar
 .ufs path { animation: aparecer 600ms var(--saida) both; animation-delay: var(--atraso, 0ms); }
 @keyframes aparecer { from { opacity: 0; } }
 .pino { pointer-events: none; }
-.pino-ponto { fill: var(--marca-texto); stroke: var(--tinta); stroke-width: 2.5; }
+.pino-ponto { fill: var(--coral); stroke: var(--tinta); stroke-width: 2.5; }
 .pino-onda { fill: none; stroke: var(--tinta); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: onda 1800ms var(--saida) 700ms 3 both; }
 @keyframes onda { from { transform: scale(1); opacity: 0.7; } to { transform: scale(3.2); opacity: 0; } }
 .pino text { font-family: var(--fonte); font-size: 26px; font-weight: 750; fill: var(--tinta); paint-order: stroke; stroke: var(--folha); stroke-width: 5px; stroke-linejoin: round; }
 .mapa-legenda { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: var(--mini); color: var(--grafite); }
 .mapa-legenda li { display: inline-flex; align-items: center; gap: 0.4rem; }
-.mapa-legenda i { display: inline-block; width: 0.95rem; height: 0.95rem; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(24, 32, 45, 0.12); }
+.mapa-legenda i { display: inline-block; width: 0.95rem; height: 0.95rem; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(13, 38, 33, 0.12); }
 .mapa-bloco details.ver-tabela { margin-top: 0.75rem; }
 .mapa-bloco .tabela-rolagem { max-height: 20rem; }
 th .th { display: block; padding: 0.6rem 0.55rem; }
@@ -385,6 +387,50 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
   .ufs path, .pino-onda, .entra { animation: none; }
   .pino-onda { opacity: 0; }
 }
+
+/* ---- Faixa escura do topo: a pergunta e a resposta ---- */
+:root { --noite-texto: #E6F2EE; --noite-apoio: #A9C6BC; --menta: #8BE3CF; }
+.cabecalho { background: color-mix(in srgb, var(--tinta) 94%, transparent); border-bottom-color: rgba(230, 242, 238, 0.14); }
+.cabecalho .marca, .cabecalho .marca:hover, .cabecalho nav a { color: var(--noite-texto); }
+.cabecalho .marca small { color: var(--noite-apoio); }
+.cabecalho nav a:hover { color: var(--menta); }
+.cabecalho :focus-visible, .faixa :focus-visible { outline-color: var(--menta); }
+.topo { padding-top: 0; }
+.faixa {
+  color: var(--noite-texto); background: var(--tinta);
+  box-shadow: 0 0 0 100vmax var(--tinta); clip-path: inset(0 -100vmax);
+  padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 clamp(2.5rem, 2rem + 3vw, 4.5rem);
+}
+.faixa h1 { color: #fff; font-size: clamp(1.625rem, 1.1rem + 2.1vw, 2.625rem); letter-spacing: -0.025em; line-height: 1.08; max-width: 22ch; margin-bottom: 1.75rem; }
+.faixa .manchete-numero { font-family: var(--fonte-titulo); color: #fff; font-weight: 800; }
+.faixa .sublinha { display: inline-block; line-height: 1; padding-bottom: 0.04em; border-bottom: 0.07em solid var(--coral); }
+.faixa .manchete { gap: 1.1rem; }
+.faixa .manchete-texto { color: var(--noite-texto); }
+.veredito { margin: 0 0 1.75rem; padding: 0.85rem 1rem; border-left: 4px solid var(--coral); background: rgba(230, 242, 238, 0.07); color: var(--noite-texto); max-width: 46ch; line-height: 1.5; }
+.veredito strong { font-family: var(--fonte-titulo); font-size: 1.25em; color: #fff; white-space: nowrap; }
+.faixa .botao { border-color: var(--noite-texto); color: var(--noite-texto); }
+.faixa .botao:hover { background: var(--noite-texto); color: var(--tinta); }
+.faixa .botao-principal { background: var(--menta); border-color: var(--menta); color: var(--tinta); box-shadow: none; }
+.faixa .botao-principal:hover { background: #fff; border-color: #fff; color: var(--tinta); }
+.faixa .ficha { border-top-color: rgba(230, 242, 238, 0.18); }
+.faixa .ficha dd { font-family: var(--fonte-titulo); color: #fff; }
+.faixa .ficha dt { color: var(--noite-apoio); }
+.faixa .mapa-bloco { color: var(--tinta); box-shadow: none; border-color: transparent; }
+.regua-bloco { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
+.ind-valor, .c-valor, .regua .valor, .manchete-numero { font-family: var(--fonte-titulo); }
+.secao-cabeca .num { color: var(--verde-escuro); letter-spacing: 0.01em; }
+::selection { background: var(--menta); color: var(--tinta); }
+
+/* Faixa das cidades de 500 mil ou mais */
+.grafico-pares { position: relative; }
+.grafico-pares svg { width: 100%; height: auto; display: block; overflow: visible; touch-action: pan-y; }
+.grafico-pares text { font-family: var(--fonte); font-size: 12px; fill: var(--grafite); }
+.grafico-pares .rot-camp { font-family: var(--fonte-titulo); font-size: 14px; font-weight: 700; fill: var(--tinta); }
+.grafico-pares .rot-med { fill: var(--verde-escuro); font-weight: 600; }
+.grafico-pares circle { transition: opacity var(--rapido); }
+.grafico-pares circle:hover { opacity: 0.75; }
+.legenda i.bola { width: 0.8rem; height: 0.8rem; border-radius: 50%; }
+.legenda i.faixa-ic { width: 1.1rem; height: 0.8rem; border-radius: 2px; background: color-mix(in srgb, var(--verde) 16%, transparent); border-left: 2px dashed var(--verde); }
 </style>
 <noscript><style>.so-com-js { display: none !important; }</style></noscript>
 </head>
@@ -393,11 +439,12 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
 
 <header class="cabecalho">
   <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#E4572E"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
     <span>Luan Carvalho <small>· portfólio</small></span>
   </a>
   <nav aria-label="Seções do painel">
     <ul>
+      <li class="nav-secao"><a href="#porte">Porte</a></li>
       <li class="nav-secao"><a href="#sua-cidade">Sua cidade</a></li>
       <li class="nav-secao"><a href="#velocidade">Mais rápidas</a></li>
       <li class="nav-secao"><a href="#empresas">Empresas</a></li>
@@ -409,24 +456,25 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
 
 <main id="conteudo" class="miolo">
   <section class="topo" aria-labelledby="titulo">
+    <div class="faixa">
     <div class="topo-grade">
       <div class="topo-texto">
-        <p class="sobrelinha">Análise de dados · Banco Central e IBGE · {{periodo}}</p>
-        <h1 id="titulo">Pix no Brasil, cidade por cidade</h1>
-        <p class="manchete"><span class="manchete-numero"><span class="grifo">{{pct_campinas}}%</span></span><span class="manchete-texto">dos moradores de Campinas pagaram ao menos um Pix em {{ultimo_mes}}. No Brasil foram {{pct_brasil}}%, e metade dos Pix do país já vai para empresas.</span></p>
+        <h1 id="titulo">Campinas está à frente no Pix ou só acompanha as cidades do seu tamanho?</h1>
+        <p class="manchete"><span class="manchete-numero"><span class="sublinha">{{pct_campinas}}%</span></span><span class="manchete-texto">dos moradores de Campinas pagaram ao menos um Pix em {{ultimo_mes}}, {{campinas_menos_brasil}} pontos acima do Brasil ({{pct_brasil}}%). A cidade típica com 500 mil habitantes ou mais fica {{pares_menos_brasil}} pontos acima.</span></p>
+        <p class="veredito"><strong>{{campinas_dif_pares_txt}} ponto</strong> contra a mediana das outras {{pares_n}} cidades desse porte, com intervalo de 95% de {{pares_ic_txt}} pontos. Campinas está no meio do seu grupo: {{campinas_posicao_porte}}ª de {{pares_cidades_porte}}.</p>
         <div class="topo-acoes">
-          <a class="botao botao-principal" href="#sua-cidade">Ver a minha cidade</a>
-          <a class="botao" href="https://github.com/CarvalhoO3/pix-municipios-brasil">Ver o código</a>
+          <a class="botao botao-principal" href="#porte">Ver a comparação</a>
+          <a class="botao" href="#sua-cidade">Buscar a minha cidade</a>
         </div>
         <dl class="ficha" aria-label="O tamanho do trabalho">
           <div><dt>municípios</dt><dd>{{municipios}}</dd></div>
           <div><dt>meses de dados</dt><dd>{{meses}}</dd></div>
           <div><dt>consultas SQL</dt><dd>{{consultas_sql}}</dd></div>
-          <div><dt>fontes oficiais</dt><dd>2</dd></div>
+          <div><dt>sorteios no bootstrap</dt><dd>{{sorteios_txt}}</dd></div>
         </dl>
       </div>
       <figure class="mapa-bloco">
-        <figcaption class="painel-titulo" id="mapa-titulo">Moradores que pagaram com Pix em {{ultimo_mes}}, por estado<span id="mapa-resumo">{{uf_primeiro}} lidera com {{uf_primeiro_pct}}%; {{uf_ultimo}} tem a menor parte, {{uf_ultimo_pct}}%. Campinas, em São Paulo, aparece em amarelo.</span></figcaption>
+        <figcaption class="painel-titulo" id="mapa-titulo">Moradores que pagaram com Pix em {{ultimo_mes}}, por estado<span id="mapa-resumo">{{uf_primeiro}} lidera com {{uf_primeiro_pct}}%; {{uf_ultimo}} tem a menor parte, {{uf_ultimo_pct}}%. O ponto coral marca Campinas, em São Paulo.</span></figcaption>
         <div class="mapa-caixa">{{mapa_svg}}</div>
         <ul class="mapa-legenda" aria-label="Legenda do mapa">
           <li><i class="f1"></i>até 68%</li>
@@ -450,6 +498,7 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
         </details>
       </figure>
     </div>
+    </div>
 
     <div class="regua-bloco" role="group" aria-labelledby="regua-titulo">
       <h2 id="regua-titulo">De cada 100 moradores, quantos pagaram com Pix em {{ultimo_mes}}</h2>
@@ -466,8 +515,40 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
       <li><span class="ind-rotulo">Meses até metade de Campinas usar</span><span class="ind-valor">{{campinas_meses_ate_50}}<small>meses</small></span><span class="ind-contexto">Chegou em {{campinas_mes_50}}. As mais rápidas levaram {{mais_rapidas_meses}}.</span></li>
       <li><span class="ind-rotulo">Pix que vão para empresas</span><span class="ind-valor">{{pct_recebidas_empresas_ultimo_mes}}<small>%</small></span><span class="ind-contexto">No Brasil, em {{ultimo_mes}}. Em 2021 eram {{pct_para_empresas_2021}}%.</span></li>
       <li><span class="ind-rotulo">Empresas recebendo Pix em Campinas</span><span class="ind-valor">{{empresas_campinas}}</span><span class="ind-contexto">{{empresas_campinas_cresc_12m}}% a mais que um ano antes; {{empresas_campinas_multiplo}} vezes nov/2021.</span></li>
-      <li><span class="ind-rotulo">Pix no Brasil em {{ultimo_mes}}</span><span class="ind-valor">{{brasil_transacoes_bi}}<small>bi</small></span><span class="ind-contexto">{{brasil_crescimento_12m}}% a mais que no mesmo mês de 2025.</span></li>
+      <li><span class="ind-rotulo">Pix no Brasil em {{ultimo_mes}}</span><span class="ind-valor">{{brasil_transacoes_bi}}<small>bi</small></span><span class="ind-contexto">{{brasil_crescimento_12m}}% a mais que no mesmo mês de {{ano_anterior}}.</span></li>
     </ul>
+  </section>
+
+  <section class="secao" id="porte" aria-labelledby="s0">
+    <div class="secao-cabeca">
+      <span class="num">A comparação justa</span>
+      <h2 id="s0">Contra quem medir Campinas?</h2>
+      <p class="resposta">Contra cidades do mesmo tamanho. Entre as {{pares_cidades_porte}} com 500 mil habitantes ou mais, Campinas é a {{campinas_posicao_porte}}ª. A mediana das outras {{pares_n}} é {{pares_mediana}}%, e a diferença de Campinas ({{campinas_dif_pares_txt}} ponto) cabe folgada no intervalo de {{pares_ic_txt}}.</p>
+      <p class="apoio">Cidade grande também chegou antes: a mediana das {{cidades_grandes_n}} cidades de 500 mil ou mais levou {{meses_mediana_grandes}} meses até metade dos moradores pagar com Pix, e a das {{cidades_medias_n}} de 100 a 500 mil, {{meses_mediana_medias}}. São {{meses_dif_porte}} meses (intervalo de 95%: {{meses_ic_txt}}; p {{meses_dif_porte_p}} por permutação). Embaralhando só dentro de cada região, o p continua {{meses_dif_porte_p_regiao}}.</p>
+    </div>
+    <div class="painel">
+      <p class="painel-titulo">Parte dos moradores que pagou com Pix em {{ultimo_mes}}, cidades com 500 mil habitantes ou mais<span>Cada ponto é uma cidade. Linha tracejada: mediana das outras {{pares_n}}. Faixa: intervalo de 95% da mediana, com {{sorteios_txt}} sorteios.</span></p>
+      <div class="grafico-pares so-com-js" id="grafico-pares"></div>
+      <ul class="legenda so-com-js" aria-hidden="true">
+        <li><i class="bola" style="background: var(--coral); box-shadow: inset 0 0 0 1.5px var(--tinta)"></i>Campinas</li>
+        <li><i class="bola" style="background: var(--verde)"></i>outras cidades de 500 mil ou mais</li>
+        <li><i class="faixa-ic"></i>intervalo da mediana</li>
+      </ul>
+      <img class="reserva-img" src="graficos/campinas_entre_pares.png" alt="Pontos das {{pares_cidades_porte}} cidades com 500 mil habitantes ou mais: Campinas, com {{pct_campinas}}%, fica junto da mediana das outras, {{pares_mediana}}%." width="1500" height="690" loading="lazy">
+      <details class="ver-tabela">
+        <summary>Ver as {{pares_cidades_porte}} cidades em tabela</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela das cidades com 500 mil habitantes ou mais">
+          <table>
+            <caption class="so-leitor">Parte dos moradores que pagou com Pix em {{ultimo_mes}}, cidades com 500 mil habitantes ou mais</caption>
+            <thead><tr><th class="num" scope="col"><span class="th">Posição</span></th><th scope="col"><span class="th">Cidade</span></th><th scope="col"><span class="th">Região</span></th><th class="num" scope="col"><span class="th">% que pagou</span></th><th class="num" scope="col"><span class="th">Contra a mediana</span></th></tr></thead>
+            <tbody>
+{{pares_linhas}}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class="nota-tabela">As cidades contam todas as contas do Banco Central, sem amostra. O intervalo mede outra coisa: quanto a mediana do grupo muda se as cidades que entram nele fossem outras. Só com as {{pares_se_n}} do Sudeste, a diferença para a mediana é de {{campinas_dif_pares_se_txt}} ponto (intervalo de {{pares_se_ic_txt}}).</p>
+    </div>
   </section>
 
   <section class="secao" id="sua-cidade" aria-labelledby="s1">
@@ -509,8 +590,8 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
       <p class="painel-titulo">Parte dos moradores que pagou com Pix no mês<span>Pessoas físicas que fizeram ao menos um Pix / população do Censo 2022</span></p>
       <div class="grafico-linha so-com-js" id="grafico-linha"></div>
       <ul class="legenda so-com-js" aria-hidden="true">
-        <li><i style="background: var(--cobalto)"></i>Campinas</li>
-        <li><i style="background: #9A7300"></i>Região Metropolitana de Campinas</li>
+        <li><i style="background: var(--coral)"></i>Campinas</li>
+        <li><i style="background: var(--verde)"></i>Região Metropolitana de Campinas</li>
         <li><i style="background: var(--abaixo)"></i>Brasil</li>
       </ul>
       <img class="reserva-img" src="graficos/adocao_campinas_brasil.png" alt="Linha mensal de nov/2020 a {{ultimo_mes}}: Campinas termina em {{pct_campinas}}% e o Brasil em {{pct_brasil}}%." width="1500" height="840" loading="lazy">
@@ -543,8 +624,8 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
           <tbody></tbody>
         </table>
       </div>
-      <img class="reserva-img" src="graficos/velocidade_adocao.png" alt="Barras: as 15 cidades grandes mais rápidas levaram de {{mais_rapidas_meses}} a 10 meses; Campinas, {{campinas_posicao_velocidade}}ª, levou {{campinas_meses_ate_50}}." width="1500" height="960" loading="lazy">
-      <p class="nota-tabela">Meses contados a partir de nov/2020. Desempate pela parte dos moradores em nov/2021. Cidades em amarelo: Campinas.</p>
+      <img class="reserva-img" src="graficos/velocidade_adocao.png" alt="Barras: as 15 cidades grandes mais rápidas levaram de {{mais_rapidas_meses}} a {{rapidas15_max}} meses; Campinas, {{campinas_posicao_velocidade}}ª, levou {{campinas_meses_ate_50}}." width="1500" height="960" loading="lazy">
+      <p class="nota-tabela">Meses contados a partir de nov/2020. Desempate pela parte dos moradores em nov/2021. Linha destacada: Campinas.</p>
     </div>
   </section>
 
@@ -565,7 +646,7 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
         </fieldset>
       </div>
       <ul class="barras largas so-com-js" id="barras-rmc"></ul>
-      <div class="legenda-media so-com-js" id="legenda-rmc"><span><i style="background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta)"></i>Campinas</span><span><i style="background: var(--cobalto)"></i>outras cidades da RMC</span><span id="legenda-brasil"><i class="tracejado"></i>Brasil</span></div>
+      <div class="legenda-media so-com-js" id="legenda-rmc"><span><i style="background: var(--coral); box-shadow: inset 0 0 0 1.5px var(--tinta)"></i>Campinas</span><span><i style="background: var(--verde)"></i>outras cidades da RMC</span><span id="legenda-brasil"><i class="tracejado"></i>Brasil</span></div>
       <img class="reserva-img" src="graficos/regiao_campinas.png" alt="Barras das 20 cidades da RMC: de {{rmc_ultima_pct}}% em {{rmc_ultima}} a {{rmc_primeira_pct}}% em {{rmc_primeira}}; Campinas com {{pct_campinas}}%." width="1500" height="990" loading="lazy">
     </div>
   </section>
@@ -574,8 +655,8 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
     <div class="secao-cabeca">
       <span class="num">Pergunta 4</span>
       <h2 id="s5">Pessoa física ou empresa: quem recebe os Pix?</h2>
-      <p class="resposta">Cada vez mais, empresas. No Brasil, a parte dos Pix recebidos por empresas foi de {{pct_para_empresas_2021}}% em 2021 para {{pct_para_empresas_ultimo_ano}}% em 2026 (jan a {{ultimo_ano_mes_final}}). Em Campinas, {{empresas_campinas}} empresas receberam Pix em {{ultimo_mes}}: {{empresas_campinas_por_mil}} por mil moradores, contra {{empresas_brasil_por_mil}} no Brasil.</p>
-      <p class="apoio">O Pix médio recebido por empresa em 2026 foi de R$ {{valor_medio_empresa}}; por pessoa, R$ {{valor_medio_pessoa}}.</p>
+      <p class="resposta">Cada vez mais, empresas. No Brasil, a parte dos Pix recebidos por empresas foi de {{pct_para_empresas_2021}}% em 2021 para {{pct_para_empresas_ultimo_ano}}% em {{ultimo_ano}} (jan a {{ultimo_ano_mes_final}}). Em Campinas, {{empresas_campinas}} empresas receberam Pix em {{ultimo_mes}}: {{empresas_campinas_por_mil}} por mil moradores, contra {{empresas_brasil_por_mil}} no Brasil.</p>
+      <p class="apoio">O Pix médio recebido por empresa em {{ultimo_ano}} foi de R$ {{valor_medio_empresa}}; por pessoa, R$ {{valor_medio_pessoa}}.</p>
     </div>
     <div class="painel">
       <div class="painel-topo so-com-js">
@@ -588,12 +669,12 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
       <p class="painel-titulo so-com-js" id="titulo-empresas"></p>
       <ol class="colunas so-com-js" id="colunas-empresas" style="height: 13rem"></ol>
       <ol class="eixo so-com-js" id="eixo-empresas" aria-hidden="true"></ol>
-      <img class="reserva-img" src="graficos/pix_para_empresas.png" alt="Colunas por ano: Pix recebidos por empresas passam de {{pct_para_empresas_2021}}% em 2021 a {{pct_para_empresas_ultimo_ano}}% em 2026." width="1500" height="810" loading="lazy">
+      <img class="reserva-img" src="graficos/pix_para_empresas.png" alt="Colunas por ano: Pix recebidos por empresas passam de {{pct_para_empresas_2021}}% em 2021 a {{pct_para_empresas_ultimo_ano}}% em {{ultimo_ano}}." width="1500" height="810" loading="lazy">
 
       <div class="recomenda">
         <h3>O que isso significa para um comércio pequeno</h3>
         <ol>
-          <li>Em Campinas, 8 de cada 10 moradores pagaram com Pix no último mês. Quem não aceita Pix no caixa deixa de fora a forma de pagar que a maioria já usa.</li>
+          <li>Em Campinas, {{campinas_de_10}} de cada 10 moradores pagaram com Pix no último mês. Quem não aceita Pix no caixa deixa de fora a forma de pagar que a maioria já usa.</li>
           <li>Metade dos Pix do país já vai para empresas, e o número de empresas recebendo Pix em Campinas cresceu {{empresas_campinas_cresc_12m}}% em um ano. A concorrência do bairro provavelmente já aceita.</li>
           <li>Receber numa chave da empresa (CNPJ), separada da conta pessoal, deixa o caixa mais fácil de conferir e é assim que os dados do Banco Central contam o comércio.</li>
         </ol>
@@ -615,7 +696,7 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
         <div><dt>Período</dt><dd>{{periodo}}, {{meses}} meses e {{municipios}} municípios. Nov/2020 tem só a segunda metade do mês (o Pix começou em 16/11/2020).</dd></div>
         <div><dt>Medida</dt><dd>Pessoas físicas que pagaram ao menos um Pix no mês, dividido pela população do Censo 2022. A população inclui crianças e não é atualizada mês a mês, então a parte pode passar de 100% onde a cidade cresceu ou atrai muitas contas ({{cidades_acima_100}} cidades em {{ultimo_mes}}); essas ficam fora do ranking.</dd></div>
         <div><dt>Empresas</dt><dd>Os Pix recebidos por empresas ficam na cidade da sede, e algumas empresas de pagamento recebem milhões por mês. Por isso, por cidade, conto empresas que receberam Pix, e não transações. A divisão entre pessoa física e empresa em número de transações é feita só no total do Brasil.</dd></div>
-        <div><dt>Cuidados</dt><dd>{{pct_pix_sem_municipio}}% dos Pix pagos por pessoas físicas vêm sem município e entram só no total do país. Um município criado depois do Censo 2022 fica fora das contas por cidade. Os números mostram associação, não causa.</dd></div>
+        <div><dt>Cuidados</dt><dd>{{pct_pix_sem_municipio}}% dos Pix pagos por pessoas físicas vêm sem município e entram só no total do país. Um município criado depois do Censo 2022 fica fora das contas por cidade. Porte e adoção andam juntos, mas esta base não mostra o porquê.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/pix-municipios-brasil">Ver o código no GitHub</a>
@@ -707,6 +788,59 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
     document.addEventListener("pointerdown", function (ev) { if (!grupo.contains(ev.target)) apagar(); });
   })();
 
+
+  // ---------- 1b. faixa: Campinas entre as cidades de 500 mil ou mais ----------
+  (function () {
+    var caixa = document.getElementById("grafico-pares");
+    if (!caixa) return;
+    var P = D.pares.slice().sort(function (a, b) { return a[2] - b[2]; }); // [nome, uf, pct, regiao, campinas]
+    // Campinas entra por último: fica no alto da sua pilha e o fio do rótulo não cruza outros pontos
+    P = P.filter(function (p) { return !p[4]; }).concat(P.filter(function (p) { return p[4]; }));
+    var W = Math.max(300, Math.min(760, caixa.clientWidth || 700));
+    var r = W < 500 ? 6 : 8, m = { e: 14, d: 14, t: 46, b: 30 };
+    var vals = P.map(function (p) { return p[2]; });
+    var lo = Math.floor(Math.min.apply(null, vals)) - 1, hi = Math.ceil(Math.max.apply(null, vals)) + 1;
+    function x(v) { return m.e + (v - lo) / (hi - lo) * (W - m.e - m.d); }
+    // pilha simples: cada ponto sobe até não encostar em nenhum outro
+    var postos = [];
+    P.forEach(function (p) {
+      var cx = x(p[2]), nivel = 0;
+      while (postos.some(function (o) { return o.n === nivel && Math.abs(o.x - cx) < 2 * r + 1; })) nivel++;
+      postos.push({ x: cx, n: nivel, p: p });
+    });
+    var niveis = Math.max.apply(null, postos.map(function (o) { return o.n; })) + 1;
+    var H = m.t + niveis * (2 * r + 2) + m.b;
+    function y(nivel) { return H - m.b - r - 2 - nivel * (2 * r + 2); }
+    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": P.length + " cidades com 500 mil habitantes ou mais, de " + pct(vals[0]) + " a " + pct(vals[vals.length - 1]) + ". Campinas tem " + pct(D.pares.filter(function (p) { return p[4]; })[0][2]) + " e a mediana das outras é " + pct(D.pares_mediana) + ". A tabela abaixo tem cada cidade." });
+    s.appendChild(svg("rect", { x: x(D.pares_ic[0]), y: m.t - 18, width: x(D.pares_ic[1]) - x(D.pares_ic[0]), height: H - m.t - m.b + 18, fill: "var(--verde)", "fill-opacity": 0.14 }));
+    s.appendChild(svg("line", { x1: x(D.pares_mediana), x2: x(D.pares_mediana), y1: m.t - 18, y2: H - m.b, stroke: "var(--verde)", "stroke-width": 2, "stroke-dasharray": "5 4" }));
+    var passo = W < 500 ? 4 : 2;
+    for (var v = Math.ceil(lo / passo) * passo; v <= hi; v += passo) {
+      var t = svg("text", { x: x(v), y: H - 8, "text-anchor": "middle" }); t.textContent = v + "%"; s.appendChild(t);
+      s.appendChild(svg("line", { x1: x(v), x2: x(v), y1: H - m.b, y2: H - m.b + 5, stroke: "rgba(13,38,33,.35)" }));
+    }
+    s.appendChild(svg("line", { x1: m.e, x2: W - m.d, y1: H - m.b, y2: H - m.b, stroke: "rgba(13,38,33,.35)" }));
+    var camp = null;
+    postos.forEach(function (o) {
+      var c = svg("circle", { cx: o.x.toFixed(1), cy: y(o.n).toFixed(1), r: o.p[4] ? r + 2 : r,
+        fill: o.p[4] ? "var(--coral)" : "var(--verde)", stroke: o.p[4] ? "var(--tinta)" : "var(--folha)", "stroke-width": o.p[4] ? 2 : 1.2 });
+      ligarDica(c, function () { return [o.p[0] + " (" + o.p[1] + ")", "Pagaram com Pix: " + pct(o.p[2]), "Contra a mediana: " + (o.p[2] - D.pares_mediana >= 0 ? "+" : "") + num(o.p[2] - D.pares_mediana, 1) + (Math.abs(o.p[2] - D.pares_mediana) >= 2 ? " pontos" : " ponto"), o.p[3]]; });
+      s.appendChild(c);
+      if (o.p[4]) camp = o;
+    });
+    // os dois rótulos ficam na mesma altura e se afastam para lados opostos
+    var xm = x(D.pares_mediana), campEsq = camp && camp.x <= xm;
+    var tm = svg("text", { x: xm + (campEsq ? 6 : -6), y: m.t - 26, "text-anchor": campEsq ? "start" : "end", class: "rot-med" });
+    tm.textContent = "mediana " + pct(D.pares_mediana); s.appendChild(tm);
+    if (camp) {
+      s.appendChild(svg("line", { x1: camp.x, x2: camp.x, y1: y(camp.n) - r - 3, y2: m.t - 22, stroke: "var(--tinta)", "stroke-width": 1 }));
+      var tc = svg("text", { x: camp.x + (campEsq ? -6 : 6), y: m.t - 26, "text-anchor": campEsq ? "end" : "start", class: "rot-camp" });
+      tc.textContent = "Campinas " + pct(camp.p[2]); s.appendChild(tc);
+    }
+    caixa.appendChild(s);
+  })();
+
   // ---------- 1. sua cidade ----------
   var C = D.cidades;  // [nome, uf, pop, pct, pix_hab, empresas_mil, posicao, [nov21..nov25], rmc]
   var CAMP = C.filter(function (c) { return c[0] === "Campinas" && c[1] === "SP"; })[0];
@@ -731,14 +865,14 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
     var s = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "mini-linha", role: "img",
       "aria-label": "Parte dos moradores que pagou com Pix em novembro de cada ano: " + c[0] + " " + serieAnual(c).map(pct).join(", ") + "; Brasil " + BR_ANUAL.map(pct).join(", ") });
     var series = [[BR_ANUAL, "var(--abaixo)", "Brasil"]];
-    if (c !== CAMP) series.push([serieAnual(CAMP), "var(--cobalto)", "Campinas"]);
-    series.push([serieAnual(c), c === CAMP ? "var(--cobalto)" : "#9A7300", c[0]]);
+    if (c !== CAMP) series.push([serieAnual(CAMP), "var(--coral)", "Campinas"]);
+    series.push([serieAnual(c), c === CAMP ? "var(--coral)" : "var(--verde)", c[0]]);
     var max = 100;
     series.forEach(function (sr) { sr[0].forEach(function (v) { if (v !== null && v > max) max = Math.ceil(v / 10) * 10; }); });
     function x(i) { return m.e + i * (W - m.e - m.d) / (ANOS.length - 1); }
     function y(v) { return m.t + (1 - v / max) * (H - m.t - m.b); }
     [0, max / 2, max].forEach(function (g) {
-      s.appendChild(svg("line", { x1: m.e, x2: W - m.d, y1: y(g), y2: y(g), stroke: "rgba(24,32,45,.12)" }));
+      s.appendChild(svg("line", { x1: m.e, x2: W - m.d, y1: y(g), y2: y(g), stroke: "rgba(13,38,33,.12)" }));
       var t = svg("text", { x: m.e - 6, y: y(g) + 4, "text-anchor": "end" }); t.textContent = g + "%"; s.appendChild(t);
     });
     ANOS.forEach(function (a, i) { var t = svg("text", { x: x(i), y: H - 6, "text-anchor": "middle" }); t.textContent = a; s.appendChild(t); });
@@ -808,7 +942,7 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
       var t = svg("text", { x: m.e - 6, y: y(g) + 4, "text-anchor": "end" }); t.textContent = g + "%"; s.appendChild(t);
     });
     S.meses.forEach(function (rot, i) { if (rot.indexOf("nov") === 0 && (W >= 500 || rot.slice(-2) % 2 === 0)) { var t = svg("text", { x: x(i), y: H - 8, "text-anchor": "middle" }); t.textContent = rot; s.appendChild(t); } });
-    var SER = [["brasil", "var(--abaixo)", "Brasil"], ["rmc", "#9A7300", "RMC"], ["campinas", "var(--cobalto)", "Campinas"]];
+    var SER = [["brasil", "var(--abaixo)", "Brasil"], ["rmc", "var(--verde)", "RMC"], ["campinas", "var(--coral)", "Campinas"]];
     SER.forEach(function (sr) {
       var d = S[sr[0]].map(function (v, i) { return (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1); }).join("");
       var p = svg("path", { d: d, class: "serie", stroke: sr[1] });
@@ -930,7 +1064,7 @@ th .th { display: block; padding: 0.6rem 0.55rem; }
         var li = el("li", "coluna"); li.tabIndex = 0;
         var ch = el("span", "coluna-cheia" + (i === E.length - 1 ? " ultima" : ""));
         ch.style.transform = "scaleY(" + (e[medida] / 70).toFixed(4) + ")";
-        if (i === E.length - 1) { ch.style.background = "var(--marca-texto)"; ch.style.boxShadow = "inset 0 0 0 1.5px var(--tinta)"; }
+        if (i === E.length - 1) { ch.style.background = "var(--coral)"; ch.style.boxShadow = "inset 0 0 0 1.5px var(--tinta)"; }
         var v = el("span", "coluna-valor", pct(e[medida])); v.style.bottom = "calc(" + (e[medida] / 70 * 100).toFixed(2) + "% + 4px)";
         li.appendChild(ch); li.appendChild(v);
         var rot = e[0] + (e[1] < 12 ? " (jan a " + ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][e[1] - 1] + ")" : "");

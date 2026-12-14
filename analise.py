@@ -6,8 +6,10 @@ O que faz:
    dados/populacao_censo2022.csv), confere e monta um banco SQLite
    (dados/pix.sqlite, recriado a cada execução).
 2. Roda as consultas da pasta sql/ e salva cada resultado em resultados/.
-3. Gera os gráficos em graficos/.
-4. Escreve resultados/numeros.json, resultados/conclusoes.md, painel.html
+3. Mede a incerteza das comparações (bootstrap e permutação, em numpy) e salva
+   resultados/estatistica.csv e resultados/estatistica_porte_regiao.csv.
+4. Gera os gráficos em graficos/.
+5. Escreve resultados/numeros.json, resultados/conclusoes.md, painel.html
    (a partir de painel_modelo.html) e o trecho de conclusões do README.
 
 Como rodar:  python -I coletor.py   (uma vez, baixa os dados)
@@ -24,6 +26,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -218,8 +221,136 @@ def calcular_numeros(info, res):
     return n
 
 
+# ---------------------------------------------------------------- 2b. incerteza
+# As contas do Banco Central cobrem todas as contas do país: o 81,6% de Campinas
+# é uma contagem, sem erro de amostra. A incerteza aparece quando comparo
+# Campinas com um grupo de cidades: o resultado muda conforme as cidades que
+# caem no grupo. O bootstrap sorteia o grupo de novo, com reposição, 10 mil vezes.
+SORTEIOS = 10_000
+SEMENTE = 2026
+REGIOES = {1: "Norte", 2: "Nordeste", 3: "Sudeste", 4: "Sul", 5: "Centro-Oeste"}
+
+
+def intervalo(sorteios):
+    inf, sup = np.percentile(sorteios, [2.5, 97.5])
+    return round(float(inf), 1), round(float(sup), 1)
+
+
+def p_texto(p):
+    return "< 0,001" if p < 0.001 else br(p, 3)
+
+
+def estatistica(res):
+    rng = np.random.default_rng(SEMENTE)
+    linhas = []
+
+    # a) Campinas contra as outras cidades de 500 mil habitantes ou mais
+    porte = res["10_porte_e_pares"]
+    grandes = porte[porte["porte"] == "500 mil ou mais"]
+    camp = grandes[grandes["municipio_ibge"] == CAMPINAS].iloc[0]
+    pares = grandes.loc[grandes["municipio_ibge"] != CAMPINAS, "pct_pagaram"].to_numpy()
+    medianas = np.median(rng.choice(pares, (SORTEIOS, len(pares))), axis=1)
+    dif = camp["pct_pagaram"] - np.median(pares)
+    ic = intervalo(camp["pct_pagaram"] - medianas)
+    linhas.append(["Campinas menos a mediana das outras cidades de 500 mil+ (pontos)",
+                   round(dif, 1), *ic, None, len(pares)])
+    # o mesmo, só com as cidades grandes do Sudeste (mesma região de Campinas)
+    se = grandes[(grandes["regiao"] == "Sudeste") & (grandes["municipio_ibge"] != CAMPINAS)]["pct_pagaram"].to_numpy()
+    med_se = np.median(rng.choice(se, (SORTEIOS, len(se))), axis=1)
+    dif_se = camp["pct_pagaram"] - np.median(se)
+    ic_se = intervalo(camp["pct_pagaram"] - med_se)
+    linhas.append(["Campinas menos a mediana das outras cidades de 500 mil+ do Sudeste (pontos)",
+                   round(dif_se, 1), *ic_se, None, len(se)])
+
+    # b) cidade grande chegou antes a 50%? meses até 50%, 500 mil+ contra 100 a 500 mil
+    vel = res["02_velocidade_adocao"].dropna(subset=["meses_ate_50"]).copy()
+    vel["regiao"] = (vel["municipio_ibge"] // 1_000_000).astype(int).map(REGIOES)
+    grande = (vel["populacao"] >= 500_000).to_numpy()
+    meses = vel["meses_ate_50"].to_numpy()
+    def dif_medianas(marca):
+        return np.median(meses[~marca]) - np.median(meses[marca])
+    d_meses = dif_medianas(grande)
+    boot = [np.median(rng.choice(meses[~grande], (~grande).sum())) -
+            np.median(rng.choice(meses[grande], grande.sum())) for _ in range(SORTEIOS)]
+    ic_meses = intervalo(boot)
+    # teste de permutação: embaralha quem é "grande"; p = parte das vezes em que
+    # o acaso dá uma diferença tão grande quanto a observada
+    p_livre = (1 + sum(abs(dif_medianas(rng.permutation(grande))) >= abs(d_meses)
+                       for _ in range(SORTEIOS))) / (SORTEIOS + 1)
+    # comparação justa: embaralha só dentro de cada região, para a região não
+    # explicar a diferença (o Nordeste tem mais cidades médias e chegou depois)
+    grupos = [np.flatnonzero(vel["regiao"].to_numpy() == r) for r in REGIOES.values()]
+    def embaralha_na_regiao():
+        m = grande.copy()
+        for g in grupos:
+            m[g] = rng.permutation(m[g])
+        return m
+    p_regiao = (1 + sum(abs(dif_medianas(embaralha_na_regiao())) >= abs(d_meses)
+                        for _ in range(SORTEIOS))) / (SORTEIOS + 1)
+    linhas.append(["Meses até 50%: mediana 100 a 500 mil menos mediana 500 mil+",
+                   round(d_meses, 1), *ic_meses, p_livre, len(vel)])
+    linhas.append(["Mesma diferença, permutação só dentro de cada região",
+                   round(d_meses, 1), None, None, p_regiao, len(vel)])
+    por_regiao = (vel.assign(porte=np.where(grande, "500 mil ou mais", "100 a 500 mil"))
+                  .groupby(["regiao", "porte"])["meses_ate_50"].agg(["count", "median"])
+                  .unstack("porte"))
+    por_regiao.columns = [f"{a}_{b}".replace("count", "cidades").replace("median", "mediana_meses")
+                          for a, b in por_regiao.columns]
+    por_regiao = por_regiao.reset_index()
+    por_regiao["diferenca_meses"] = (por_regiao["mediana_meses_100 a 500 mil"]
+                                     - por_regiao["mediana_meses_500 mil ou mais"])
+    por_regiao.to_csv(RESULTADOS / "estatistica_porte_regiao.csv", index=False, encoding="utf-8")
+
+    # c) correlação de Spearman entre população e meses, com intervalo
+    rho = vel["populacao"].rank().corr(vel["meses_ate_50"].rank())
+    rhos = []
+    for _ in range(SORTEIOS):
+        i = rng.integers(0, len(vel), len(vel))
+        rhos.append(pd.Series(vel["populacao"].to_numpy()[i]).rank().corr(
+            pd.Series(meses[i]).rank()))
+    ic_rho = (round(float(np.percentile(rhos, 2.5)), 2), round(float(np.percentile(rhos, 97.5)), 2))
+    linhas.append(["Spearman população x meses até 50%", round(rho, 2), *ic_rho, None, len(vel)])
+
+    pd.DataFrame(linhas, columns=["medida", "estimativa", "ic95_inferior", "ic95_superior",
+                                  "p_valor", "n"]).to_csv(RESULTADOS / "estatistica.csv",
+                                                          index=False, encoding="utf-8")
+    medianas_meses = vel.groupby(grande)["meses_ate_50"].median()
+    return {
+        "pares_n": int(len(pares)),
+        "pares_cidades_porte": int(camp["cidades_no_porte"]),
+        "campinas_posicao_porte": int(camp["posicao_no_porte"]),
+        "pares_mediana": round(float(np.median(pares)), 1),
+        "pares_mediana_ic_inf": intervalo(medianas)[0],
+        "pares_mediana_ic_sup": intervalo(medianas)[1],
+        "campinas_dif_pares": round(float(dif), 1),
+        "campinas_dif_pares_ic_inf": ic[0],
+        "campinas_dif_pares_ic_sup": ic[1],
+        "pares_se_n": int(len(se)),
+        "pares_se_mediana": round(float(np.median(se)), 1),
+        "campinas_dif_pares_se": round(float(dif_se), 1),
+        "campinas_dif_pares_se_ic_inf": ic_se[0],
+        "campinas_dif_pares_se_ic_sup": ic_se[1],
+        "meses_mediana_grandes": round(float(medianas_meses[True]), 1),
+        "meses_mediana_medias": round(float(medianas_meses[False]), 1),
+        "cidades_grandes_n": int(grande.sum()),
+        "cidades_medias_n": int((~grande).sum()),
+        "meses_dif_porte": round(float(d_meses), 1),
+        "meses_dif_porte_ic_inf": ic_meses[0],
+        "meses_dif_porte_ic_sup": ic_meses[1],
+        "meses_dif_porte_p": p_texto(p_livre),
+        "meses_dif_porte_p_regiao": p_texto(p_regiao),
+        "regioes_grande_antes": int((por_regiao["diferenca_meses"] > 0).sum()),
+        "meses_dif_regiao_min": round(float(por_regiao["diferenca_meses"].min()), 1),
+        "meses_dif_regiao_max": round(float(por_regiao["diferenca_meses"].max()), 1),
+        "spearman_ic_inf": ic_rho[0],
+        "spearman_ic_sup": ic_rho[1],
+        "sorteios_bootstrap": SORTEIOS,
+    }
+
+
 # ---------------------------------------------------------------- 3. gráficos
-TINTA, GRAFITE, COBALTO, AMARELO, CINZA, PAPEL = "#18202D", "#475163", "#2B45D8", "#F2C230", "#9AA1AD", "#F7F8F5"
+# identidade própria deste projeto: verde-petróleo para as cidades, coral só em Campinas
+TINTA, GRAFITE, VERDE, CORAL, CINZA, PAPEL = "#0D2621", "#42564F", "#0B7A6B", "#E4572E", "#7A8A84", "#F4F8F6"
 
 
 def estilo(ax, titulo, subtitulo):
@@ -245,11 +376,11 @@ def graficos(res, n):
     x = range(len(s))
     fig, ax = plt.subplots(figsize=(10, 5.6), facecolor=PAPEL)
     ax.set_facecolor(PAPEL)
-    ax.plot(x, s["brasil"], color=GRAFITE, lw=2)
-    ax.plot(x, s["campinas"], color=COBALTO, lw=2.4)
+    ax.plot(x, s["brasil"], color=CINZA, lw=2)
+    ax.plot(x, s["campinas"], color=CORAL, lw=2.4)
     ax.axhline(50, color="#C9CDD3", lw=1, ls="--")
     ax.text(len(s) - 1, s["campinas"].iloc[-1] + 2, f"Campinas {br(n['pct_campinas'])}%",
-            ha="right", color=COBALTO, fontsize=10, fontweight="bold")
+            ha="right", color=TINTA, fontsize=10, fontweight="bold")
     ax.text(len(s) - 1, s["brasil"].iloc[-1] - 5, f"Brasil {br(n['pct_brasil'])}%",
             ha="right", color=GRAFITE, fontsize=10, fontweight="bold")
     marcas = [i for i, m in enumerate(s["anomes"]) if m % 100 == 11]
@@ -262,15 +393,50 @@ def graficos(res, n):
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     salvar(fig, "adocao_campinas_brasil.png")
 
+    # 1b. faixa: Campinas entre as cidades de 500 mil habitantes ou mais
+    g = res["10_porte_e_pares"]
+    g = g[g["porte"] == "500 mil ou mais"].sort_values("pct_pagaram").reset_index(drop=True)
+    fig, ax = plt.subplots(figsize=(10, 4.6), facecolor=PAPEL)
+    ax.set_facecolor(PAPEL)
+    ax.axvspan(n["pares_mediana_ic_inf"], n["pares_mediana_ic_sup"], color=VERDE, alpha=0.12, lw=0)
+    ax.axvline(n["pares_mediana"], color=VERDE, lw=1.6, ls="--")
+    # pilha simples: cada ponto sobe até não encostar em outro (Campinas por último, no alto da pilha)
+    g = pd.concat([g[g["municipio_ibge"] != CAMPINAS], g[g["municipio_ibge"] == CAMPINAS]])
+    postos = []
+    for r in g.itertuples():
+        nivel = 0
+        while any(nv == nivel and abs(xv - r.pct_pagaram) < 0.5 for xv, nv in postos):
+            nivel += 1
+        postos.append((r.pct_pagaram, nivel))
+        e_camp = r.municipio_ibge == CAMPINAS
+        ax.scatter(r.pct_pagaram, nivel, s=170 if e_camp else 80, color=CORAL if e_camp else VERDE,
+                   edgecolor=TINTA if e_camp else PAPEL, linewidth=1.6 if e_camp else 0.8, zorder=3)
+        if e_camp:
+            camp_ponto = (r.pct_pagaram, nivel)
+    topo = max(nv for _, nv in postos) + 1
+    ax.annotate(f"Campinas {br(camp_ponto[0])}%", camp_ponto, xytext=(camp_ponto[0] - 0.25, topo + 0.6),
+                ha="right", fontsize=10, fontweight="bold", color=TINTA,
+                arrowprops={"arrowstyle": "-", "color": TINTA, "lw": 1})
+    ax.text(n["pares_mediana"] + 0.15, topo + 0.6, f"mediana das outras {n['pares_n']}: {br(n['pares_mediana'])}%",
+            ha="left", fontsize=9, color=VERDE, fontweight="bold")
+    ax.set_ylim(-0.8, topo + 1.3)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+    estilo(ax, f"Campinas entre as {n['pares_cidades_porte']} cidades com 500 mil habitantes ou mais",
+           f"Parte dos moradores que pagou com Pix em {n['ultimo_mes']}. Faixa: intervalo de 95% da mediana (bootstrap)")
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    salvar(fig, "campinas_entre_pares.png")
+
     # 2. barras: meses até metade dos moradores usar (mais rápidas + Campinas)
     v = res["02_velocidade_adocao"]
     sel = pd.concat([v.head(15), v[v["municipio_ibge"] == CAMPINAS]]).drop_duplicates("municipio_ibge")
     sel = sel.iloc[::-1]
     fig, ax = plt.subplots(figsize=(10, 6.4), facecolor=PAPEL)
     ax.set_facecolor(PAPEL)
-    cores = [AMARELO if m == CAMPINAS else COBALTO for m in sel["municipio_ibge"]]
+    cores = [CORAL if m == CAMPINAS else VERDE for m in sel["municipio_ibge"]]
     ax.barh([f"{r.posicao}º {r.nome} ({r.uf})" for r in sel.itertuples()], sel["meses_ate_50"],
-            color=cores, edgecolor=[TINTA if c == AMARELO else c for c in cores], height=0.7)
+            color=cores, edgecolor=[TINTA if c == CORAL else c for c in cores], height=0.7)
     for i, val in enumerate(sel["meses_ate_50"]):
         ax.text(val + 0.15, i, f"{val} meses", va="center", fontsize=9, color=TINTA)
     ax.set_xlim(0, sel["meses_ate_50"].max() + 2.5)
@@ -286,9 +452,9 @@ def graficos(res, n):
     r = res["03_campinas_regiao"].iloc[::-1]
     fig, ax = plt.subplots(figsize=(10, 6.6), facecolor=PAPEL)
     ax.set_facecolor(PAPEL)
-    cores = [AMARELO if m == CAMPINAS else COBALTO for m in r["municipio_ibge"]]
+    cores = [CORAL if m == CAMPINAS else VERDE for m in r["municipio_ibge"]]
     ax.barh(r["nome"], r["pct_pagaram"], color=cores,
-            edgecolor=[TINTA if c == AMARELO else c for c in cores], height=0.7)
+            edgecolor=[TINTA if c == CORAL else c for c in cores], height=0.7)
     ax.axvline(n["pct_brasil"], color=TINTA, ls="--", lw=1.2)
     ax.text(n["pct_brasil"], len(r) - 0.3, f" Brasil {br(n['pct_brasil'])}%", fontsize=9, color=TINTA)
     for i, val in enumerate(r["pct_pagaram"]):
@@ -306,9 +472,9 @@ def graficos(res, n):
     rotulos = [f"{a}" if m == 12 else f"{a}\n(jan a {MESES[m - 1]})" for a, m in zip(e["ano"], e["meses"])]
     fig, ax = plt.subplots(figsize=(10, 5.4), facecolor=PAPEL)
     ax.set_facecolor(PAPEL)
-    cores = [COBALTO] * (len(e) - 1) + [AMARELO]
+    cores = [VERDE] * (len(e) - 1) + [CORAL]
     ax.bar(rotulos, e["pct_transacoes_para_empresas"], color=cores,
-           edgecolor=[COBALTO] * (len(e) - 1) + [TINTA], width=0.6)
+           edgecolor=[VERDE] * (len(e) - 1) + [TINTA], width=0.6)
     for i, val in enumerate(e["pct_transacoes_para_empresas"]):
         ax.text(i, val + 1.2, f"{br(val)}%", ha="center", fontsize=10, fontweight="bold", color=TINTA)
     ax.set_ylim(0, 60)
@@ -326,9 +492,28 @@ def forca(rho):
     return "fraca" if r < 0.3 else "moderada" if r < 0.6 else "forte"
 
 
+def sinal(v, casas=1):
+    return ("+" if v > 0 else "") + br(v, casas)
+
+
 def conclusoes(n):
     rapidas = ", ".join(n["mais_rapidas"][:-1]) + " e " + n["mais_rapidas"][-1]
     return [
+        f"Porte: entre as {n['pares_cidades_porte']} cidades com 500 mil habitantes ou mais, Campinas fica em "
+        f"{n['campinas_posicao_porte']}º. A mediana das outras {n['pares_n']} é {br(n['pares_mediana'])}%, e Campinas "
+        f"fica {br(abs(n['campinas_dif_pares']))} ponto {'abaixo' if n['campinas_dif_pares'] < 0 else 'acima'} dela "
+        f"(intervalo de 95% por bootstrap: {sinal(n['campinas_dif_pares_ic_inf'])} a {sinal(n['campinas_dif_pares_ic_sup'])} "
+        f"pontos). Só com as {n['pares_se_n']} do Sudeste, a diferença é de {sinal(n['campinas_dif_pares_se'])} ponto "
+        f"({sinal(n['campinas_dif_pares_se_ic_inf'])} a {sinal(n['campinas_dif_pares_se_ic_sup'])}). Campinas fica "
+        f"{br(n['campinas_menos_brasil'])} pontos acima do Brasil, e a cidade típica desse porte, "
+        f"{br(n['pares_menos_brasil'])}.",
+        f"Cidade grande chegou antes: a mediana das {n['cidades_grandes_n']} cidades com 500 mil habitantes ou mais "
+        f"levou {br(n['meses_mediana_grandes'], 0)} meses até metade dos moradores pagar com Pix; a das "
+        f"{n['cidades_medias_n']} de 100 a 500 mil levou {br(n['meses_mediana_medias'], 0)}. São "
+        f"{br(n['meses_dif_porte'], 0)} meses de diferença (intervalo de 95%: {br(n['meses_dif_porte_ic_inf'], 0)} a "
+        f"{br(n['meses_dif_porte_ic_sup'], 0)}; permutação p {n['meses_dif_porte_p']}). Embaralhando só dentro de "
+        f"cada região, p {n['meses_dif_porte_p_regiao']}, e nas {n['regioes_grande_antes']} regiões a cidade grande "
+        f"chegou antes.",
         f"Hoje: em {n['ultimo_mes']}, {br(n['pct_campinas'])}% dos moradores de Campinas pagaram ao menos "
         f"um Pix no mês, contra {br(n['pct_brasil'])}% no Brasil e {br(n['pct_rmc'])}% na Região "
         f"Metropolitana de Campinas. Entre as {n['cidades_100mil_ranqueadas']} cidades com 100 mil "
@@ -338,7 +523,8 @@ def conclusoes(n):
         f"{n['cidades_100mil']} cidades grandes. As mais rápidas, com {n['mais_rapidas_meses']} meses "
         f"({n['mais_rapidas_mes']}), foram {rapidas}. A mais lenta foi {n['mais_lenta']}, com "
         f"{n['mais_lenta_meses']} meses. Cidade maior tendeu a chegar antes: a correlação de Spearman entre "
-        f"população e meses foi de {br(n['spearman_pop_meses'], 2)}, uma relação {forca(n['spearman_pop_meses'])}.",
+        f"população e meses foi de {br(n['spearman_pop_meses'], 2)} (intervalo de 95%: {br(n['spearman_ic_inf'], 2)} a "
+        f"{br(n['spearman_ic_sup'], 2)}), uma relação {forca(n['spearman_pop_meses'])}.",
         f"Região: na RMC, a maior parte de moradores pagando com Pix está em {n['rmc_primeira']} "
         f"({br(n['rmc_primeira_pct'])}%) e a menor em {n['rmc_ultima']} ({br(n['rmc_ultima_pct'])}%). "
         f"Campinas é a {n['campinas_posicao_rmc']}ª das 20 cidades. Os Pix pagos por moradores de Campinas "
@@ -449,6 +635,8 @@ def painel(res, n, linhas, con=None):
                for r in cid.itertuples()]
     s = res["08_serie_campinas_rmc_brasil"]
     v = res["02_velocidade_adocao"]
+    pares = res["10_porte_e_pares"]
+    pares = pares[pares["porte"] == "500 mil ou mais"]
     dados = {
         "serie": {"meses": [nome_mes(m) for m in s["anomes"]], "campinas": s["campinas"].tolist(),
                   "rmc": s["rmc"].tolist(), "brasil": s["brasil"].tolist()},
@@ -462,6 +650,10 @@ def painel(res, n, linhas, con=None):
                      for r in res["04_pessoa_fisica_empresa"].itertuples()],
         "cidades": cidades,
         "brasil": n["pct_brasil"],
+        "pares": [[r.nome, r.uf, r.pct_pagaram, r.regiao, int(r.municipio_ibge == CAMPINAS)]
+                  for r in pares.itertuples()],
+        "pares_mediana": n["pares_mediana"],
+        "pares_ic": [n["pares_mediana_ic_inf"], n["pares_mediana_ic_sup"]],
         "estados": [[r.uf, r.pct_pagaram, r.pix_por_habitante,
                      None if pd.isna(r.posicao) else int(r.posicao)]
                     for r in res["05_estados"].itertuples()],
@@ -495,6 +687,23 @@ def painel(res, n, linhas, con=None):
         "uf_ultimo": est[est.posicao.notna()].iloc[-1].uf,
         "uf_ultimo_pct": br(est[est.posicao.notna()].iloc[-1].pct_pagaram),
         "consultas_sql": str(len(list(SQL.glob("*.sql")))),
+        "campinas_dif_pares_txt": sinal(n["campinas_dif_pares"]),
+        "pares_ic_txt": f"{sinal(n['campinas_dif_pares_ic_inf'])} a {sinal(n['campinas_dif_pares_ic_sup'])}",
+        "campinas_dif_pares_se_txt": sinal(n["campinas_dif_pares_se"]),
+        "pares_se_ic_txt": f"{sinal(n['campinas_dif_pares_se_ic_inf'])} a {sinal(n['campinas_dif_pares_se_ic_sup'])}",
+        "sorteios_txt": br(n["sorteios_bootstrap"], 0),
+        "meses_mediana_grandes": br(n["meses_mediana_grandes"], 0),
+        "meses_mediana_medias": br(n["meses_mediana_medias"], 0),
+        "meses_dif_porte": br(n["meses_dif_porte"], 0),
+        "meses_ic_txt": f"{br(n['meses_dif_porte_ic_inf'], 0)} a {br(n['meses_dif_porte_ic_sup'], 0)}",
+        "campinas_de_10": str(round(n["pct_campinas"] / 10)),
+        "ano_anterior": str(n["ultimo_ano"] - 1),
+        "rapidas15_max": str(int(v.head(15)["meses_ate_50"].max())),
+        "pares_linhas": "\n".join(
+            f'<tr{DESTAQUE_SP if r.municipio_ibge == CAMPINAS else ""}><td class="num">{int(r.posicao_no_porte)}º</td>'
+            f'<td>{r.nome} ({r.uf})</td><td>{r.regiao}</td><td class="num">{br(r.pct_pagaram)}%</td>'
+            f'<td class="num">{sinal(r.pct_pagaram - n["pares_mediana"])}</td></tr>'
+            for r in pares.itertuples()),
         "dados_json": json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
     })
     modelo = (PASTA / "painel_modelo.html").read_text(encoding="utf-8")
@@ -508,6 +717,9 @@ if __name__ == "__main__":
     con, info = montar_banco()
     res = rodar_sql(con)
     n = calcular_numeros(info, res)
+    n.update(estatistica(res))
+    n["campinas_menos_brasil"] = round(n["pct_campinas"] - n["pct_brasil"], 1)
+    n["pares_menos_brasil"] = round(n["pares_mediana"] - n["pct_brasil"], 1)
     (RESULTADOS / "numeros.json").write_text(json.dumps(n, ensure_ascii=False, indent=2), encoding="utf-8")
     graficos(res, n)
     linhas = conclusoes(n)
